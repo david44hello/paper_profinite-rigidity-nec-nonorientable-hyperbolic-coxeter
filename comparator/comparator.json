@@ -1,0 +1,41 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "NECRigidity",
+  "definition_names": [],
+  "theorem_names": [
+    "NECRigidity.sec_1_completion",
+    "NECRigidity.lemma_8_2",
+    "NECRigidity.minkowski_mod_three",
+    "NECRigidity.lemma_8_1_reversing",
+    "NECRigidity.lemma_8_4_genus",
+    "NECRigidity.lemma_8_4_chi",
+    "NECRigidity.lemma_8_4_card",
+    "NECRigidity.thm_A_3_signatures",
+    "NECRigidity.prop_8_3_abelianization",
+    "NECRigidity.prop_8_3_center",
+    "NECRigidity.thm_A_1_2",
+    "NECRigidity.thm_A_3",
+    "NECRigidity.sec_9_1_presentation",
+    "NECRigidity.sec_9_1_klein_presentation",
+    "NECRigidity.sec_9_1_involutions",
+    "NECRigidity.thm_B_1_projective_plane",
+    "NECRigidity.thm_B_1_klein_bottle",
+    "NECRigidity.sec_9_1_signature",
+    "NECRigidity.thm_B_1",
+    "NECRigidity.sec_9_2_presentation",
+    "NECRigidity.sec_9_2_exponent",
+    "NECRigidity.sec_9_2_abelianization",
+    "NECRigidity.thm_B_2",
+    "NECRigidity.sec_9_3_presentation",
+    "NECRigidity.sec_9_3_abelianization",
+    "NECRigidity.sec_9_3_case_1",
+    "NECRigidity.sec_9_3_case_2",
+    "NECRigidity.thm_B_3"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

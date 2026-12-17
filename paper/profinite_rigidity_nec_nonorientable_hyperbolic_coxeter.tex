@@ -1,0 +1,524 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz-cd}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Finite Quotients Determine Every Cocompact Hyperbolic Triangle Reflection Group},
+  pdfauthor={Dave Goel}
+}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\theoremstyle{definition}
+\newcommand{\stmtname}{}
+\newtheorem*{stmtplain}{\stmtname}
+\newenvironment{stmt}[1]{\renewcommand{\stmtname}{#1}\begin{stmtplain}}{\end{stmtplain}}
+\newcommand{\partheading}[1]{\par\bigskip\begin{center}\normalfont\bfseries #1\end{center}\par\medskip}
+
+\title[Profinite rigidity of NEC groups]{Finite Quotients Determine Every \\Cocompact Hyperbolic Triangle Reflection Group}
+\author{Dave Goel}
+\subjclass[2020]{Primary 20E18; Secondary 20F55, 20H10, 57K20}
+\keywords{profinite rigidity, profinite genus, NEC groups, reflection groups, Coxeter groups, triangle groups, non-orientable surface groups, Nielsen realization, extended mapping class groups}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+A cocompact non-Euclidean crystallographic (NEC) group is a discrete cocompact group of isometries of the hyperbolic plane that contains orientation-reversing elements. Let \(\Gamma\) be such a group, and let \(\Lambda\) be any finitely generated, residually finite group with the same finite quotients as \(\Gamma\); we assume nothing else about \(\Lambda\). We prove that \(\Lambda\) is isomorphic to a cocompact NEC group with the same orbifold Euler characteristic and the same abelianization as \(\Gamma\). Every isomorphism between the profinite completions of \(\Lambda\) and \(\Gamma\) matches the closures of their orientation-preserving subgroups of index \(2\), and these two Fuchsian subgroups are isomorphic. It follows that only finitely many groups \(\Lambda\) occur up to isomorphism: every cocompact NEC group has finite absolute profinite genus. We then prove that \(\Lambda \cong \Gamma\) for three infinite families: all cocompact hyperbolic triangle reflection groups \(\Delta^*(p,q,r)\), arithmetic or not; all compact right-angled hyperbolic \(m\)-gon reflection groups (\(m \ge 5\)); and all closed non-orientable surface groups. Among triangle reflection groups this was previously known for fourteen arithmetic examples, by work of Bridson, McReynolds, Reid and Spitler, while some higher-dimensional right-angled Coxeter groups have infinite absolute profinite genus. Closed surface groups, orientable or not, are also treated in a companion paper. Our proof first establishes, as there, absolute profinite rigidity of closed orientable surface groups of genus at least two through a structure theorem at a single prime. It then carries rigidity across finite extensions: cohomology with \(\mathbb{Z}/3\mathbb{Z}\) coefficients shows that the finite quotient acts faithfully by mapping classes and detects which of them reverse orientation, and Kerckhoff's Nielsen realization theorem for the extended mapping class group then realizes \(\Lambda\) as an NEC group. The deduction of the main results from surface-group rigidity and the other stated inputs is verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{We derive Theorems A and B in Lean 4 from Corollary 7.1 and Lemma 8.1, which remain outside the formalization, and from known inputs: Selberg's lemma, Nielsen realization with the presentations of Macbeath, and the theorem of Bridson, Conder and Reid with the signatures of Fuchsian groups. The proofs were checked with lake comparator using nanoda 0.4.32. Theorem B for the projective plane and the Klein bottle, Lemma 8.2, and the presentations and abelianizations of Section 9 are proved there with no such input. Lean source: \url{https://github.com/david44hello/paper_profinite-rigidity-nec-nonorientable-hyperbolic-coxeter/tree/v1/lean}}
+
+\section{\texorpdfstring{Introduction and Main Results}{Introduction and Main Results}}
+
+For a finitely generated group \(\Gamma\), denote by \(\mathcal{C}(\Gamma)\) the set of isomorphism classes of finite quotients of \(\Gamma\) and by \(\widehat{\Gamma} := \varprojlim_{N \triangleleft_f \Gamma} \Gamma / N\) its profinite completion. Two finitely generated groups \(\Gamma_1, \Gamma_2\) satisfy \(\mathcal{C}(\Gamma_1) = \mathcal{C}(\Gamma_2)\) if and only if \(\widehat{\Gamma}_1 \cong \widehat{\Gamma}_2\) as profinite groups \cite[{Theorem 2.5}]{BCR16}. The \emph{absolute profinite genus} \(\mathfrak{g}(\Gamma)\) of a finitely generated, residually finite group \(\Gamma\) is the set of isomorphism classes of finitely generated, residually finite groups \(\Lambda\) such that \(\widehat{\Lambda} \cong \widehat{\Gamma}\). We say that \(\Gamma\) is \emph{profinitely rigid in the absolute sense} if \(\mathfrak{g}(\Gamma) = \{\Gamma\}\), and \emph{almost profinitely rigid in the absolute sense} if \(\mathfrak{g}(\Gamma)\) is finite.
+
+A \emph{cocompact hyperbolic non-Euclidean crystallographic (NEC) group} (specifically, a \emph{proper} NEC group) is a discrete cocompact subgroup \(\Gamma \subset \mathrm{Isom}(\mathbb{H}^2)\) that contains at least one orientation-reversing isometry; its orientation-preserving subgroup \(\Gamma^+ := \Gamma \cap \mathrm{PSL}(2, \mathbb{R}) \triangleleft_2 \Gamma\) is a cocompact Fuchsian group of index \(2\). By the classification of Macbeath \cite{Mac67} and Singerman \cite{Sin74}, proper cocompact hyperbolic NEC groups are precisely the orbifold fundamental groups of compact hyperbolic \(2\)-orbifolds that are either non-orientable or have nonempty mirror boundary. Prominent examples include all closed non-orientable hyperbolic surface groups \(\pi_1(N_k)\) (\(k \ge 3\)), all hyperbolic triangle reflection (Coxeter) groups \(\Delta^*(p, q, r)\) (\(1/p + 1/q + 1/r < 1\)), and all compact hyperbolic polygon reflection (Coxeter) groups, including all compact right-angled hyperbolic \(m\)-gon groups (\(m \ge 5\)).
+
+Previously, Bridson, McReynolds, Reid, and Spitler \cite[{Theorem 1.1 and Corollary 4.5}]{BMRS21} proved absolute profinite rigidity for fourteen explicit arithmetic triangle reflection (Coxeter) groups \(\Delta^-(p, q, r)\) (denoted \(\Delta^*(p, q, r)\) below; corresponding to the fourteen arithmetic triangle groups \(\Delta(p, q, r)\) of \cite[{Theorem 1.1}]{BMRS21}) via character-variety Galois rigidity, while for Coxeter groups in general, Corson, Hughes, M\"oller, and Varghese \cite{CHMV26} proved that every right-angled Coxeter group is profinitely rigid \emph{amongst Coxeter groups} while exhibiting higher-dimensional right-angled Coxeter groups with \emph{infinite} absolute profinite genus (see also \cite{CHMV25} for profinite rigidity of affine Coxeter groups).
+
+By companion papers of the author, free groups \cite{Goe26a}, all closed surface groups, orientable or not \cite[{Theorem A}]{Goe26b}, and all cocompact Fuchsian groups \cite[{Theorem 1.1}]{Goe26c} are profinitely rigid in the absolute sense. The present paper treats the groups that contain orientation-reversing isometries. We establish two main theorems in the absolute setting, imposing no finite presentation, subgroup separability (LERF), goodness, or cohomological dimension hypothesis on the competing group \(\Lambda\).
+
+\begin{stmt}{Theorem A (Profinite Closure, Canonical Fuchsian Recovery, and Finite Absolute Profinite Genus)}
+\emph{Let \(\Gamma \subset \mathrm{Isom}(\mathbb{H}^2)\) be any proper cocompact hyperbolic NEC group, and let \(\Lambda\) be any finitely generated, residually finite group with an isomorphism \(\phi : \widehat{\Lambda} \xrightarrow{\sim} \widehat{\Gamma}\). Then:}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{\(\Lambda\) is isomorphic to a proper cocompact hyperbolic NEC group with the same orbifold Euler characteristic \(\chi_{\mathrm{orb}}(\Lambda) = \chi_{\mathrm{orb}}(\Gamma)\) and the same abelianization \(\Lambda^{\mathrm{ab}} \cong \Gamma^{\mathrm{ab}}\);}
+\item
+  \emph{under \(\phi\), the orientation-preserving index-\(2\) Fuchsian subgroups correspond: \(\phi(\overline{\Lambda^+}) = \overline{\Gamma^+}\) and \(\Lambda^+ \cong \Gamma^+\);}
+\item
+  \emph{consequently, every proper cocompact hyperbolic NEC group has finite absolute profinite genus (\mbox{$|\mathfrak{g}(\Gamma)| < \infty$}).}
+\end{enumerate}
+\end{stmt}
+
+\begin{stmt}{Theorem B (Absolute Profinite Rigidity for Three Canonical Infinite Families)}
+\emph{Let \(\Gamma\) belong to any of the following three families, and let \(\Lambda\) be any finitely generated, residually finite group with \(\mathcal{C}(\Lambda) = \mathcal{C}(\Gamma)\) (equivalently, \(\widehat{\Lambda} \cong \widehat{\Gamma}\)). Then \(\Lambda \cong \Gamma\):}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{(Closed non-orientable surface groups) \(\Gamma = \pi_1(N_k)\) for any integer \(k \ge 1\) (where \(N_k = \#^k \mathbb{R}P^2\), including \(\mathbb{R}P^2\) for \(k = 1\), the Klein bottle \(K\) for \(k = 2\), and all hyperbolic non-orientable closed surfaces for \(k \ge 3\));}
+\item
+  \emph{(All hyperbolic triangle reflection Coxeter groups) \(\Gamma = \Delta^*(p, q, r) = \langle a, b, c \mid a^2 = b^2 = c^2 = (ab)^p = (bc)^q = (ca)^r = 1 \rangle\) for any integers \(p, q, r \ge 2\) with \(1/p + 1/q + 1/r < 1\), arithmetic or non-arithmetic;}
+\item
+  \emph{(All compact right-angled hyperbolic \(m\)-gon Coxeter groups) \(\Gamma = \Gamma(2, \dots, 2) = \langle c_1, \dots, c_m \mid c_i^2 = 1,\; (c_i c_{i + 1})^2 = 1 \; (i \bmod m) \rangle\) for any integer \(m \ge 5\).}
+\end{enumerate}
+\end{stmt}
+
+\subsection*{\texorpdfstring{Overview of the Proof}{Overview of the Proof}}
+
+The proof has two parts:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Part I (\S{}\S{}2--7): Self-contained absolute profinite rigidity of closed orientable surface groups.} Fix a closed orientable surface group \(S = \pi_1(\Sigma_g)\) (\(g \ge 2\)) and a prime \(p\). We prove Theorem 2.1: any finitely generated, residually-\(p\) group \(G\) with \(\widehat{G}_p \cong \widehat{S}_p\) is finitely presented, has \(\operatorname{cd}_{\mathbb{Z}} G = 2\), and satisfies \(b_2^{(2)}(G) = 0\). The proof combines characteristic-zero cyclic-cover Fox rank detection (\S{}3), Kielak's \(G/H\)-invariant antipodal Novikov inversion \cite[{Theorem 5.2}]{Kie20} along a prescribed \(p\)-power RFRS witnessing chain (\S{}4), multi-line cyclic-cover tail splitting (\S{}5), a codimension-\(1\) lifting obstruction overcome using two independent mod-\(p\) characters via Morales's theorem \cite[{Theorem A}]{Mor24} (\S{}6), and a finite \(2\)-dimensional HNN classifying complex with L\"uck approximation \cite[{Theorem 0.1}]{Lue94}, \cite[{Theorem 2.9}]{JZM25} (\S{}7). Combined with \cite[{Theorem 1.1}]{JZ23} and \cite[{Theorem C}]{JZM25}, this yields absolute profinite rigidity of closed orientable surface groups (Corollary 7.1). Theorem 2.1 is \cite[{Theorem B}]{Goe26b}, and Corollary 7.1 is the orientable case of genus at least two of \cite[{Theorem A}]{Goe26b}; we include the complete proof so that this paper can be read on its own.
+\item
+  \textbf{Part II (\S{}\S{}8--9): Extended-MCG finite-extension transfer, canonical Fuchsian recovery, and signature rigidity.} In \S{}8 we prove Lemma 8.1---torsion-freeness of the level-\(3\) kernel in the \emph{extended} mapping class group \(\mathrm{Mod}^\pm(\Sigma_g)\) (\(g \ge 2\)), combining Minkowski--Lefschetz on \(\mathrm{Mod}^+(\Sigma_g)\) with Poincar\'e duality cup-product naturality on \(H^1(\Sigma_g; \mathbb{Z}/3\mathbb{Z}) \times H^1(\Sigma_g; \mathbb{Z}/3\mathbb{Z}) \to H^2(\Sigma_g; \mathbb{Z}/3\mathbb{Z})\) for orientation-reversing elements. Passing to a normal finite-index closed orientable surface subgroup \(S \triangleleft_f \Gamma\) (\(S \le \Gamma^+\)) and applying Corollary 7.1, Lemma 8.1, Kerckhoff's Nielsen realization theorem \cite[{Theorem 5}]{Ker83} (which explicitly covers \(\mathrm{Mod}^\pm(\Sigma_g)\)), and centerless extension uniqueness (Lemma 8.2) realizes \(\Lambda\) as a cocompact discrete subgroup of \(\mathrm{Isom}(\mathbb{H}^2)\). Equivariant Serre goodness of \(S\) and \(H\) on \(H^2(-; \mathbb{Z}/3\mathbb{Z})\) \cite[{Theorem 2.13}]{BCR16} matches the orientation characters on the finite deck quotient, forcing \(\Lambda\) to be proper NEC and matching the orientation-preserving index-\(2\) subgroups \(\phi(\overline{\Lambda^+}) = \overline{\Gamma^+}\), whence \(\Lambda^+ \cong \Gamma^+\) by \cite[{Theorem 1.1}]{BCR16} (applied to the two cocompact Fuchsian lattices in \(\mathrm{PSL}(2, \mathbb{R})\)). Deriving the orientation double-cover NEC signature formulas directly yields finiteness of \(\mathfrak{g}(\Gamma)\), proving Theorem A. In \S{}9 we settle \(k = 1, 2\) directly (including a self-contained treatment of the Klein bottle classifying both conjugacy classes of involutions in \(\mathrm{GL}_2(\mathbb{Z})\) with eigenvalues \(+1, -1\)) and combine Theorem A with torsion-freeness \cite[{Corollary 2.16}]{BCR16}, orbifold Gauss--Bonnet, and NEC abelianizations to prove Theorem B across all three infinite families. Theorem B(1) is also the non-orientable case of \cite[{Theorem A}]{Goe26b}; there the case \(k \ge 3\) is proved by verifying the hypotheses of \cite[{Theorem C}]{JZM25} through the orientable double cover, while here it follows from Theorem A.
+\end{itemize}
+
+\textbf{Methodological credit.} The use of Fox derivatives, opposite Novikov expansions, free generators near the ends of a cyclic cover, and a normalizer argument in Part I is inspired by Tursunbaev and Ignatev's manuscript on parafree groups \cite[{\S{}\S{}3--4}]{TI}. No result of \cite{TI} is used in our proofs, and no step depends on the companion papers \cite{Goe26a}, \cite{Goe26b}, or \cite{Goe26c}.
+
+\partheading{Part I. Absolute Profinite Rigidity of Closed Orientable Surface Groups}
+
+\section{\texorpdfstring{Single-Prime Structure of Closed Surface Groups}{Single-Prime Structure of Closed Surface Groups}}
+
+In Sections 2--7 we prove the following single-prime structural theorem, which is \cite[{Theorem B}]{Goe26b}, and deduce absolute profinite rigidity of closed orientable surface groups of genus \(g \ge 2\).
+
+\begin{stmt}{Theorem 2.1 (Single-Prime Pro-\(p\) Structure Theorem)}
+\emph{Fix a prime \(p\). Let \(G\) be a finitely generated, residually-\(p\) group whose pro-\(p\) completion \(\widehat{G}_p\) is isomorphic to the pro-\(p\) completion \(\widehat{S}_p\) of the fundamental group \(S = \pi_1(\Sigma_g)\) of a closed orientable surface of genus \(g \ge 2\). Then \(G\) is finitely presented, and}
+\[
+\operatorname{cd}_{\mathbb{Z}} G = 2, \qquad b_2^{(2)}(G) = 0. \tag{2.1}
+\]
+\emph{Moreover, some normal subgroup \(H \triangleleft G\) of \(p\)-power index admits a finite \(2\)-dimensional graph-of-spaces classifying complex with one vertex space and one loop, both spaces finite graphs, both edge maps inducing free-factor inclusions on fundamental groups, and topological Euler characteristic \(\chi_{\mathrm{top}}(H) = [G : H](2 - 2g)\).}
+\end{stmt}
+
+Until Section 8, assume the hypotheses of Theorem 2.1 and set \(r := 2g \ge 4\). Call a subgroup \(U \le G\) \emph{\(p\)-open} if it contains a normal subgroup of \(p\)-power index in \(G\). Every \(p\)-open subgroup is subnormal in \(G\) with a finite chain of index-\(p\) steps; intersecting conjugates shows that \(p\)-openness is transitive and that \(U\) inherits its full pro-\(p\) topology from \(\widehat{G}_p\).
+
+Hence \(\widehat{U}_p\) coincides with the closure \(\overline{U} \le_o \widehat{G}_p\), which under \(\widehat{G}_p \cong \widehat{S}_p\) corresponds to an open subgroup of index \([G : U]\) in \(\widehat{S}_p\), hence to the pro-\(p\) completion of an index-\([G : U]\) surface subgroup of genus \(1 + [G : U](g - 1)\) whose abelianization is free abelian of rank \(2 + [G : U](r - 2)\). Passing to maximal abelian pro-\(p\) quotients and using finite generation of \(U\) gives
+\[
+\dim_{\mathbb{Q}} H^1(U, \mathbb{Q}) = \dim_{\mathbb{F}_p} H^1(U, \mathbb{F}_p) = 2 + [G : U](r - 2), \tag{2.2}
+\]
+and \(U^{\mathrm{ab}}\) has free rank \(2 + [G : U](r - 2)\) with no \(p\)-torsion.
+
+Define the characteristic \(p\)-power-index chain \(G_0 := G\) and \(G_{i + 1} := G_i^p [G_i, G_i]\) (\(i \ge 0\)). Since \(G\) is residually-\(p\) and the derived-\(p\) series terminates on every finite \(p\)-group, \(\bigcap_{i \ge 0} G_i = \{1\}\). Because multiplication by \(p\) is surjective on the prime-to-\(p\) torsion of \(G_i^{\mathrm{ab}}\) and \(G_i^{\mathrm{ab}}\) has no \(p\)-torsion, \(\ker(G_i \to G_i^{\mathrm{ab}}/\mathrm{tors}) \le G_{i + 1}\). Thus \((G_i)_{i \ge 0}\) is a witnessing chain proving that \(G\) is residually finite rationally solvable (RFRS) \cite[{\S{}4.1}]{JZ23}, \cite[{Definition 4.1}]{Kie20}. In particular, \(G\) is torsion-free and locally indicable: a nontrivial finitely generated subgroup lies in some \(G_i\) but not in \(G_{i + 1}\), so it maps nontrivially to the free abelian group \(G_i^{\mathrm{ab}}/\mathrm{tors}\). By Morales's theorem \cite[{Theorem A}]{Mor24}, under the single-prime hypotheses of Theorem 2.1, every \(2\)-generated subgroup of \(G\) is free.
+
+\section{\texorpdfstring{Cyclic Covers and the Extra Independent Row}{Cyclic Covers and the Extra Independent Row}}
+
+Choose a finite generating tuple of length \(l\) for \(G\) and take all relators on these generators. Let \(\mathcal{C}\) be the Cayley graph of \(G\) with directed edges given by right multiplication by the generators. Finite edge paths define signed edge \(1\)-chains over \(\mathbb{Q} G\) (with left \(G\)-actions and row coordinates). The \(1\)-chain of a relator based at \(1\) is its Fox row.
+
+For any \(p\)-open subgroup \(H \le G\) of index \(d = [G : H]\), choose coset representatives for \(H \backslash G\) (including \(1\)) to identify edge \(1\)-chains with rows of length \(dl\) over \(\mathbb{Q} H\). Given an epimorphism \(\chi : H \to \mathbb{Z}\) and a finite \(p\)-quotient \(\pi : H \to P\) of order \(m = |P|\), apply \(\mathbb{Q} H \to M_m(\mathbb{Q}[T^{\pm 1}])\) defined by
+\[
+h \longmapsto T^{\chi(h)} \rho(\pi(h)), \tag{3.1}
+\]
+where \(\rho\) is the left regular representation of \(P\). Consider the (possibly infinite) system of rows of all finite rational \(1\)-cycles in \(\mathcal{C}\), spanned over \(\mathbb{Q} H\) by the relator rows based at the representatives.
+
+\begin{stmt}{Lemma 3.1 (Cyclic-Cover Fox Rank)}
+\emph{After applying (3.1), the rank of the system of all finite rational cycles in \(\mathcal{C}\) over \(\mathbb{Q}(T)\) is exactly \(dm(l - r + 1)\).}
+\end{stmt}
+
+\begin{proof}
+First compute the nullity evaluated on any finite permutation module \(\mathbb{Q}[E]\) for \(H\) whose action factors through a finite \(p\)-group (since \(\mathbb{Q}[E]\) is self-dual as a permutation module, the right kernel of the cycle-row system identifies with the space of \(H\)-equivariant \(1\)-cochains on \(\mathcal{C}\) vanishing on all cycles). Equivariant \(1\)-cochains on \(\mathcal{C}\) vanishing on all cycles integrate from \(1\) to vertex functions \(f : G \to \mathbb{Q}[E]\) satisfying \(f(hv) = c(h) + h f(v)\) and \(f(1) = 0\) with \(c \in Z^1(H, \mathbb{Q}[E])\), and conversely edge differences of any such \(f\) form a cycle-vanishing \(1\)-cochain. Specifying \(c\) and arbitrary values on the other \(d - 1\) representatives gives kernel dimension \((d - 1)|E| + \dim_{\mathbb{Q}} Z^1(H, \mathbb{Q}[E])\).
+
+On each \(H\)-orbit of \(E\) of size \(j\) with stabilizer \(U \le H\) (\(p\)-open of index \(dj\) in \(G\)), coboundaries have dimension \(j - 1\), and Shapiro's lemma with (2.2) gives \(\dim H^1(H, \mathbb{Q}[H/U]) = \dim H^1(U, \mathbb{Q}) = 2 + dj(r - 2)\). Each orbit contributes \((j - 1) + 2 + dj(r - 2) = j + 1 + dj(r - 2)\) to \(\dim Z^1(H, \mathbb{Q}[E])\); summing over orbits gives total kernel dimension
+\[
+d(r - 1)|E| + \#(H \backslash E). \tag{3.2}
+\]
+For \(n = p^e\) (\(e \ge 1\)), set \(E := P \times (\mathbb{Z}/n\mathbb{Z})\) with left action via \((\pi, \chi \bmod n)\); since \(\chi\) is surjective, \(\#(H \backslash E) \le m\). Over \(\mathbb{C}\), discrete Fourier decomposition in \(\mathbb{Z}/n\mathbb{Z}\) splits \(\mathbb{C}[E]\) into the specializations of (3.1) at all \(n\)-th roots of unity \(\zeta^n = 1\). Writing \(b(\zeta)\) for the nullity at \(T = \zeta\), (3.2) yields
+\[
+0 \le \sum_{\zeta^n = 1} b(\zeta) - d(r - 1)mn \le m. \tag{3.3}
+\]
+Because \(\mathbb{Q}[T^{\pm 1}]\) is Noetherian, the specialized cycle rows span a finitely generated \(\mathbb{Q}[T^{\pm 1}]\)-submodule of \((\mathbb{Q}[T^{\pm 1}])^{dlm}\), so choosing a maximal nonzero minor over \(\mathbb{Q}(T)\) shows that \(b(\zeta)\) equals the generic nullity over \(\mathbb{Q}(T)\) outside a fixed finite set of roots of unity. Dividing (3.3) by \(n = p^e\) and letting \(e \to \infty\) gives generic nullity \(d(r - 1)m\), hence rank \(dlm - d(r - 1)m = dm(l - r + 1)\).
+\end{proof}
+
+Applying Lemma 3.1 to \(H = G\), \(P = \{1\}\), and any epimorphism \(\lambda : G \to \mathbb{Z}\), set \(s := l - r + 1\). Select \(s\) relators based at \(1\) and \(s\) generator columns witnessing rank \(s\) over \(\mathbb{Q}(T)\). Label the \(s\) selected generators \(y\) and the remaining \(r - 1\) generators \(x\), writing the \(s \times l\) selected Fox matrix as \((V_0 \;\; R_0)\) with \(R_0 \in M_s(\mathbb{Q} G)\) invertible over \(\mathbb{Q}(T)\).
+
+\section{\texorpdfstring{Opposite Novikov Expansions on the Witnessing Chain}{Opposite Novikov Expansions on the Witnessing Chain}}
+
+For any nonzero real character \(\xi : H \to \mathbb{R}\), let \(\mathcal{N}_\xi\) denote the Novikov ring of formal rational series on \(H\) whose support meets \(\{h \in H \mid \xi(h) < C\}\) finitely for every \(C \in \mathbb{R}\). Note that \(\mathcal{N}_{c\xi} = \mathcal{N}_\xi\) and \(\mathcal{N}_{-c\xi} = \mathcal{N}_{-\xi}\) for every positive real scalar \(c > 0\).
+
+\begin{stmt}{Lemma 4.1 (Opposite Novikov Inversion)}
+\emph{For some term \(H = G_i\) of the characteristic chain in \S{}2 and some epimorphism \(\chi : H \to \mathbb{Z}\), let \((V \;\; R)\) be the \(ds \times dl\) matrix over \(\mathbb{Q} H\) obtained from \((V_0 \;\; R_0)\) by restriction of scalars using the same coset representatives of \(H \backslash G\) on both sides (\(d = [G : H]\)). Then \(R\) is invertible in both \(\mathcal{N}_\chi\) and \(\mathcal{N}_{-\chi}\), and every finite rational cycle \((v_x, v_y)\) in \(\mathcal{C}\) satisfies}
+\[
+v_x = v_y R^{-1} V \tag{4.1}
+\]
+\emph{in both \(\mathcal{N}_\chi\) and \(\mathcal{N}_{-\chi}\). Moreover, every connected component of the \(x\)-subgraph in \(H \backslash \mathcal{C}\) contains a loop of nonzero \(\chi\)-height.}
+\end{stmt}
+
+\begin{proof}
+Because \(G\) is RFRS, \(\mathbb{Q} G\) embeds in a universal division ring of fractions \(\mathcal{D}_{\mathbb{Q} G}\) coinciding with the Linnell division ring \cite[{\S{}4.2}]{JZ23}. The cokernel dimension of \(R_0\) over \(\mathcal{D}_{\mathbb{Q} G}\) is bounded above by its cokernel dimension over \(\mathbb{Q}(T)\) via \(\lambda\), which is \(0\); hence \(R_0\) is invertible over \(\mathcal{D}_{\mathbb{Q} G}\).
+
+Apply \cite[{Theorem 5.2}]{Kie20} (with \(N = 1\), requiring only finite generation of \(G\)) to the finite free two-term complex \(0 \to (\mathbb{Q} G)^s \xrightarrow{\cdot R_0} (\mathbb{Q} G)^s \to 0\), which is acyclic over \(\mathcal{D}_{\mathbb{Q} G}\). As established in the proof of \cite[{Theorem 5.2}]{Kie20} (via \cite[{Definitions 4.1, 4.7, Lemmas 4.4, 4.6, Theorem 4.13}]{Kie20}), one may take the resulting finite-index subgroup to be a term \(H = G_i\) on our prescribed witnessing chain together with a nonempty open \(G/H\)-invariant, antipodally symmetric subset \(\mathcal{U} \subset H^1(H, \mathbb{R})\) whose closure contains the restriction of \(H^1(G, \mathbb{R})\), such that for every \(\xi \in \mathcal{U}\) the restricted complex \(0 \to (\mathcal{N}_\xi)^{ds} \xrightarrow{\cdot R} (\mathcal{N}_\xi)^{ds} \to 0\) is acyclic (and symmetrically for \(-\xi \in \mathcal{U}\)). Hence \(R\) is invertible in both \(\mathcal{N}_\xi\) and \(\mathcal{N}_{-\xi}\) for every \(\xi \in \mathcal{U}\).
+
+The epimorphism \(\lambda : G \to \mathbb{Z}\) of \S{}3 cannot vanish on all \(x\)-generators, for otherwise specializing the Fox boundary identity on the \(s\) selected rows gives \(R_0(T)(T^{\lambda(y)} - 1)_y = 0\), contradicting invertibility of \(R_0(T)\) over \(\mathbb{Q}(T)\). Hence a positive power of some \(x\)-generator gives a loop at every vertex of \(H \backslash \mathcal{C}\) on which \(\lambda|_H\) is nonzero. Since \(\lambda|_H \in \overline{\mathcal{U}}\) and \(\mathcal{U}\) is open, avoiding the finitely many vanishing hyperplanes in \(\mathcal{U}\) yields a rational point \(\xi \in \mathcal{U} \cap H^1(H, \mathbb{Q})\) with the loop property, and positive scaling \(\chi := c\xi\) (\(c > 0\)) produces an epimorphism \(\chi : H \to \mathbb{Z}\) with the loop property while preserving \(\mathcal{N}_\chi = \mathcal{N}_\xi\) and \(\mathcal{N}_{-\chi} = \mathcal{N}_{-\xi}\), hence preserving invertibility of \(R\) in both Novikov rings.
+
+Finally, for any finite \(p\)-quotient \(\pi : H \to P\), Lemma 3.1 gives rank \(sdm\) for all cycles after (3.1), while \(R\) is already invertible over \(\mathbb{Q}((T))\) (via \(\mathcal{N}_\chi\)), hence over \(\mathbb{Q}(T)\). Thus the \(sdm\) rows of \((V \;\; R)\) span the cycle space over \(\mathbb{Q}(T)\), establishing (4.1) after (3.1); expanding at \(T = 0\) and \(T = \infty\) matches the \(\mathcal{N}_\chi\) and \(\mathcal{N}_{-\chi}\) computations. At each fixed \(\chi\)-height, the difference \(v_x - v_y R^{-1} V\) has finite support in \(H\), which some finite \(p\)-quotient separates by residual-\(p\)-finiteness, forcing every coefficient to vanish.
+\end{proof}
+
+\section{\texorpdfstring{Multi-Line Cyclic-Cover Tail Splitting}{Multi-Line Cyclic-Cover Tail Splitting}}
+
+Set \(N := \ker(\chi) \triangleleft H\) and choose \(t \in H\) with \(\chi(t) = 1\), so \(N \backslash \mathcal{C}\) is an infinite cyclic cover of \(H \backslash \mathcal{C}\) with deck generator \(t\). Assign vertex \(h a_i\) height \(\chi(h)\) (for \(h \in H\) and coset representative \(a_i\)) and each directed edge the height of its initial vertex; heights descend to \(N \backslash \mathcal{C}\) with finite levels.
+
+\begin{stmt}{Lemma 5.1 (Free Product Tail Splitting)}
+\emph{The kernel \(N = \ker(\chi)\) decomposes as a free product of a finitely generated subgroup \(B_0\) and a free group with free basis \(\{z_{j, n} : 1 \le j \le \mu := d(r - 2),\; n \in \mathbb{Z},\; |n| > L\}\) for some integer \(L \ge 0\). Moreover, these tail elements extend to a family \(\{z_{j, n} : 1 \le j \le \mu,\; n \in \mathbb{Z}\}\) in \(N\) (with \(z_{j, n} \in B_0\) for \(|n| \le L\)) such that conjugation by \(t\) acts via \(t z_{j, n} t^{-1} = w_{j, n} z_{j, n + 1} w_{j, n}^{-1}\) for all \(n \in \mathbb{Z}\), where the conjugators \(w_{j, n}\) lie in a fixed finite subset of \(N\).}
+\end{stmt}
+
+\begin{proof}
+Let \(\rho \ge 1\) bound the absolute \(\chi\)-height shifts of all entries of \(R\) and \(V\), fix \(K \ge \rho + 1\), and put \(b := K + \rho\). For each \(y\)-edge \(e\) of height \(0\) (with unit row \(\varepsilon\)), truncating \(\varepsilon R^{-1}\) in \(\mathcal{N}_{-\chi}\) at height \(-K\) yields a finite rational row \(c \in (\mathbb{Q}H)^{ds}\) such that \(\varepsilon - cR\) is supported at heights in \([-b, -1]\). Since each row of \((V \;\; R)\) is a \(1\)-cycle in \(\mathcal{C}\), the finite rational \(1\)-chain \(\alpha_e := (-cV, \varepsilon - cR) \in C_1(\mathcal{C}; \mathbb{Q})\) satisfies \(\partial_{\mathcal{C}}(\alpha_e) = \partial_{\mathcal{C}}(e) = t(e) - o(e)\). If \(o(e) = t(e)\), take the constant path at \(o(e)\); otherwise both \(o(e)\) and \(t(e)\) lie in \(\operatorname{supp}(\alpha_e)\), and because the augmentation vanishes on the boundary of every connected component of the finite subgraph \(\operatorname{supp}(\alpha_e) \subset \mathcal{C}\), the endpoints \(o(e)\) and \(t(e)\) lie in the same connected component of \(\operatorname{supp}(\alpha_e)\). In either case there exists a genuine edge path \(p_e\) in \(\mathcal{C}\) joining \(o(e)\) to \(t(e)\) upstairs using arbitrary \(x\)-edges and only \(y\)-edges of height in \([-b, -1]\). Symmetrically, truncating \(\varepsilon R^{-1}\) in \(\mathcal{N}_\chi\) at height \(K\) produces an edge path in \(\mathcal{C}\) from \(o(e)\) to \(t(e)\) whose \(y\)-edges lie in \([1, b]\). Translating by \(H\) across the finitely many \(y\)-edge orbits, the endpoints of every \(y\)-edge of height \(h > b\) are joined in \(\mathcal{C}\) by a path with \(y\)-edges in \([h - b, h - 1] \subset (0, h - 1]\), and those of every \(y\)-edge of height \(h < -b\) by a path with \(y\)-edges in \([h + 1, h + b] \subset [h + 1, 0)\). Let \(\mathcal{C}_b \subset \mathcal{C}\) be the \(N\)-invariant subgraph consisting of all vertices, all \(x\)-edges, and all \(y\)-edges of height in \([-b, b]\). By strong induction on \(|h| > b\), the endpoints of every edge of \(\mathcal{C}\) are joined by a path in \(\mathcal{C}_b\). Since \(\mathcal{C}\) is connected, \(\mathcal{C}_b\) is connected. As \(\mathcal{C}_b\) is the full preimage of \(X_b := N \backslash \mathcal{C}_b\) under the regular \(N\)-cover \(\mathcal{C} \to N \backslash \mathcal{C}\), connectedness of \(\mathcal{C}_b\) implies that the natural homomorphism \(\pi_1(X_b) \twoheadrightarrow N\) is surjective.
+
+Write \(X := H \backslash \mathcal{C}\) and \(X_\chi := N \backslash \mathcal{C}\), and let \(\theta_X : \pi_1(X, o_1) \twoheadrightarrow H\) be the monodromy of \(\mathcal{C} \to X\) (with \(o_1 := H \cdot 1\)). Each connected component \(X_i\) of the \(x\)-subgraph of \(X\) has covering degree \(d_i\) over the \((r - 1)\)-petal rose, so \(\pi_1(X_i, o_i)\) is free of rank \(1 + d_i(r - 2)\) and \(\chi(\pi_1(X_i, o_i)) = l_i \mathbb{Z}\) for some \(l_i \ge 1\) by Lemma 4.1 (fixing a base vertex \(o_i \in X_i\)). Choose a maximal tree \(T_i \subset X_i\) (with unique tree path \(P_u\) in \(T_i\) from \(o_i\) to each vertex \(u \in X_i\)) and via Nielsen moves pick a free basis of \(\pi_1(X_i, o_i)\) having one loop of height \(l_i\) and \(d_i(r - 2)\) loops of height \(0\). Form a finite graph \(Y\) by replacing each \(X_i\) with a rose \(R_i\) at \(o_i\) whose petals represent this basis, and reattaching each \(y\)-edge \(e\) of \(X\) (from \(u \in X_i\) to \(v \in X_{i'}\)) as a \(y\)-edge \(\bar e\) of \(Y\) from \(o_i\) to \(o_{i'}\). Define a based cellular homotopy equivalence \(f : X \to Y\) by collapsing each \(T_i\) to \(o_i\), applying the Nielsen basis-change map on \(X_i / T_i \to R_i\), and sending \(e \mapsto \bar e\). Its based cellular homotopy inverse \(g : Y \to X\) applies the inverse basis change on each rose \(R_i\) (using only \(x\)-edges) and sends each \(y\)-edge \(\bar e\) to the edge path \(P_u \, e \, P_v^{-1}\) in \(X\) (adding only \(x\)-edges in \(T_i, T_{i'}\) and keeping the single \(y\)-edge \(e\)). Set \(\theta_Y := \theta_X \circ g_* : \pi_1(Y, o_1) \twoheadrightarrow H\), let \(Y_\chi \to Y\) be the infinite cyclic cover corresponding to \(\ker(\chi \circ \theta_Y)\), and let \(\mathcal{D} \to Y\) be the regular \(H\)-cover corresponding to \(\ker(\theta_Y)\) (so \(\mathcal{D} \to Y_\chi\) is a regular \(N\)-cover on which \(N\) acts freely on vertices and edges). Fix one reference lift \(\widetilde{o}_i \in V(\mathcal{D})\) for each rose vertex \(o_i \in V(Y)\) (with \(\widetilde{o}_1\) the chosen basepoint lift) and fixed integer offsets \(c_i \in \mathbb{Z}\) (for instance \(c_i := 0\)). The free transitive left \(H\)-action on each vertex fiber identifies \(V(\mathcal{D}) = \bigsqcup_i H \cdot \widetilde{o}_i\), and setting \(\mathrm{ht}_{\mathcal{D}}(h \widetilde{o}_i) := \chi(h) + c_i\) (and assigning each edge of \(\mathcal{D}\) the height of its initial vertex) defines an \(N\)-invariant \(\chi\)-height on \(\mathcal{D}\) that descends to \(Y_\chi = N \backslash \mathcal{D}\), with left multiplication by \(t\) shifting height by \(+1\). Choosing compatible basepoint lifts, \(f\) and \(g\) lift \(H\)-equivariantly to cellular homotopy equivalences \(F : \mathcal{C} \to \mathcal{D}\) and \(G : \mathcal{D} \to \mathcal{C}\) covering the induced equivalences \(\bar{F} : X_\chi \to Y_\chi\) and \(\bar{G} : Y_\chi \to X_\chi\), with \(F \circ G \simeq \mathrm{id}_{\mathcal{D}}\) relative to \(\widetilde{o}_1\). Because \(X\) and \(Y\) are finite and \(F, G\) are \(H\)-equivariant, the height discrepancies \(|\mathrm{ht}_{\mathcal{D}}(F(w)) - \mathrm{ht}_{\mathcal{C}}(w)|\) and \(|\mathrm{ht}_{\mathcal{C}}(G(w')) - \mathrm{ht}_{\mathcal{D}}(w')|\) are uniformly bounded by the maxima over the finitely many \(H\)-orbits of vertices and edges (in terms of the fixed offsets \(c_i\)); moreover, \(F\) and \(G\) send \(x\)-edges to \(x\)-paths and each \(y\)-edge to a single \(y\)-edge plus bounded \(x\)-paths. Crucially, since \(\mathcal{D}\) is a \(1\)-dimensional complex (\(C_2(\mathcal{D}; \mathbb{Q}) = 0\)), the chain homotopy between \(F_* G_*\) and \(\mathrm{id}\) vanishes on \(1\)-cycles, giving \(F_* G_* c = c\) identically in \(C_1(\mathcal{D}; \mathbb{Q})\) for every cellular \(1\)-cycle \(c \in Z_1(\mathcal{D}; \mathbb{Q})\).
+
+In \(Y_\chi\), each rose \(R_i\) lifts to \(l_i\) infinite lines (formed by the height-\(l_i\) petal), with \(d_i(r - 2)\) height-\(0\) loop edges attached at each integer level across the \(l_i\) lines, totaling \(\mu := \sum_i d_i(r - 2) = d(r - 2)\) loop edges per integer level \(n \in \mathbb{Z}\). Form a spanning tree \(T_{\mathrm{span}} \subset Y_\chi\) from all line edges together with a finite set of connecting \(y\)-edges joining the finitely many lines. Lifting \(T_{\mathrm{span}}\) to a tree \(\widetilde{T}_{\mathrm{span}} \subset \mathcal{D}\) containing \(\widetilde{o}_1\) assigns to each vertex \(v \in V(Y_\chi)\) of type \(i\) and height \(n\) a unique lift \(\widetilde{v} = h_v \widetilde{o}_i \in V(\widetilde{T}_{\mathrm{span}})\) with \(h_v \in H\) and \(\chi(h_v) = n - c_i\). For each height-\(0\) petal \(e_j\) of \(R_i\), let \(b_j \in N\) be its monodromy at \(\widetilde{o}_i\) (so the lift of \(e_j\) starting at \(\widetilde{o}_i\) terminates at \(b_j \widetilde{o}_i\)). By left \(H\)-equivariance, its lift starting at \(\widetilde{v} = h_v \widetilde{o}_i\) terminates at \(h_v b_j \widetilde{o}_i = (h_v b_j h_v^{-1}) \widetilde{v}\), so basing each level-\(n\) loop edge via \(T_{\mathrm{span}}\) yields generators \(z_{j, n} = h_v b_j h_v^{-1} \in N\) (\(1 \le j \le \mu\), \(n \in \mathbb{Z}\)). Setting \(w_v := t h_v h_{tv}^{-1}\), we have \(\chi(w_v) = 1 + (n - c_i) - (n + 1 - c_i) = 0\), hence \(w_v \in N\), and
+\[
+t z_{j, n} t^{-1} = t h_v b_j h_v^{-1} t^{-1} = (t h_v h_{tv}^{-1})(h_{tv} b_j h_{tv}^{-1})(t h_v h_{tv}^{-1})^{-1} = w_v z_{j, n + 1} w_v^{-1}.
+\]
+If \(v'\) is the next vertex along the same line joined from \(v\) by an oriented line edge of monodromy \(a \in H\) at \(\widetilde{o}_i\) (with \(\chi(a) = l_i \ge 1\)), then both this edge and its \(t\)-translate lie in \(T_{\mathrm{span}}\), so left \(H\)-equivariance gives \(h_{v'} = h_v a\) and \(h_{tv'} = h_{tv} a\), whence \(w_{v'} = t h_v a (h_{tv} a)^{-1} = t h_v h_{tv}^{-1} = w_v\). Thus \(w_{j, n} = w_v\) depends only on the line containing \(v\), taking at most \(\sum_i l_i\) values in \(N\) for all \(n \in \mathbb{Z}\).
+
+Since \(\pi_1(X_b) \twoheadrightarrow N\) and \(\bar{F}\) maps \(X_b\) into the subgraph \(Y_{b'} \subset Y_\chi\) consisting of all \(x\)-edges and all \(y\)-edges in a bounded window \([-b', b']\) (choosing \(b'\) large enough that \([-b', b']\) also contains the finitely many connecting \(y\)-edges of \(T_{\mathrm{span}}\)), \(N\) is generated by \(\{z_{j, n} : 1 \le j \le \mu,\; n \in \mathbb{Z}\}\) together with the finitely many non-tree \(y\)-edges of \(Y_\chi\) in \([-b', b']\). Because \(T_{\mathrm{span}}\) uses only finitely many \(y\)-edges, every word in these generators is represented by a path in \(Y_\chi\) (and hence upon lifting to \(\mathcal{D}\), since \(N\) preserves heights) whose \(y\)-edges lie in a fixed finite window. For any relation among these generators, its lift to \(\mathcal{D}\) is a closed loop with cellular \(1\)-cycle \(c \in Z_1(\mathcal{D}; \mathbb{Q})\), whose image \(G_* c = (v_x, v_y) \in Z_1(\mathcal{C}; \mathbb{Q})\) has \(y\)-support inside a fixed bounded interval \([-A, A]\). Letting \(a_+\) be a lower bound on the \(\chi\)-support of \(R_\chi^{-1} V\) and \(a_-\) an upper bound on the \(\chi\)-support of \(R_{-\chi}^{-1} V\), equation (4.1) in \(\mathcal{N}_\chi\) and \(\mathcal{N}_{-\chi}\) forces the \(x\)-support of \(G_* c\) into \([-A + a_+, A + a_-]\). Applying \(F_*\) and using \(F_* G_* c = c\) yields a fixed integer \(L \ge 0\) such that for every relation, the lifted cycle \(c \in Z_1(\mathcal{D}; \mathbb{Q})\) has coefficient \(0\) on every individual lifted outer loop edge \(z_{j, n}\) with \(|n| > L\).
+
+Let \(B_0 \le N\) be generated by \(\{z_{j, n} : 1 \le j \le \mu,\; |n| \le L\}\) and the finitely many non-tree \(y\)-generators in \([-b', b']\). If a nontrivial reduced word in the free product \(B_0 * \langle z_{j, n} \mid |n| > L \rangle\) mapped to \(1\) in \(N\), take one with minimal positive number of outer letters; after cyclic reduction, cyclic rotation, and inversion if needed, it starts with a positive outer letter \(z_{j, n}\) (\(|n| > L\)). Zero chain coefficient in \(Z_1(\mathcal{D}; \mathbb{Q})\) forces the specific lifted loop edge \(\tilde e\) of that occurrence to be traversed in reverse by \(z_{j, n}^{-1}\) at the same lifted vertex. Because \(N\) acts freely on \(V(\mathcal{D})\) and spanning-tree paths lift uniquely, the intervening subword represents \(1\) in \(N\), contradicting minimality or reducedness.
+\end{proof}
+
+\section{\texorpdfstring{Cohomological Lifting Obstruction and Freeness of the Middle}{Cohomological Lifting Obstruction and Freeness of the Middle}}
+
+For any \(p\)-open subgroup \(U \le G\), any epimorphism \(\nu : U \to \mathbb{Z}\), and any integer \(e \ge 1\), set \(k := \mathbb{F}_p\), \(M_e := k[u]/((u - 1)^{p^e})\), and \(J_e := (u - 1) M_e\), with \(U\) acting via \(g \cdot m := u^{\nu(g)} m\).
+
+\begin{stmt}{Lemma 6.1 (Codimension-\(1\) Lifting Obstruction)}
+\emph{Under the augmentation \(M_e \to M_e/J_e = k\), the image of \(Z^1(U, M_e)\) in \(Z^1(U, k) = \operatorname{Hom}(U, k)\) has codimension \(1\).}
+\end{stmt}
+
+\begin{proof}
+For \(M \in \{M_e, J_e\}\), the action of \(U\) factors through a finite cyclic \(p\)-group, so \(Z^1(U, M)\) depends only on \(\widehat{U}_p\) and can be computed on the closed orientable surface group \(S_U\) of genus \(g_U\) with \(\widehat{S}_{U, p} \cong \widehat{U}_p\), where \(a := 2g_U = 2 + [G : U](r - 2)\) by (2.2). In the presentation \(S_U = \langle x_1, y_1, \dots, x_{g_U}, y_{g_U} \mid \prod_{i = 1}^{g_U} [x_i, y_i] = 1 \rangle\), since \(S_U\) acts through an abelian quotient, each commutator acts trivially on \(M\), and the cocycle relation on the relator is
+\[
+\sum_{i = 1}^{g_U} \bigl((1 - y_i)\delta(x_i) + (x_i - 1)\delta(y_i)\bigr) = 0.
+\]
+By surjectivity of \(\nu\), at least one generator acts as \(u^j\) with \(p \nmid j\), so \(u^j - 1 = (u - 1) \cdot (\text{unit in } M_e)\). Hence the image of this linear map \(M^a \to M\) is \((u - 1)M\), of codimension \(1\) in \(M\) for both \(M = M_e\) and \(M = J_e\). Thus \(\dim_k Z^1(U, M) = (a - 1)\dim_k M + 1\) for both \(M_e\) and \(J_e\). Since \(\ker(Z^1(U, M_e) \to \operatorname{Hom}(U, k)) = Z^1(U, J_e)\), the image has dimension \((a - 1)(p^e - (p^e - 1)) = a - 1 = \dim_k \operatorname{Hom}(U, k) - 1\).
+\end{proof}
+
+\begin{stmt}{Lemma 6.2 (No Noncyclic Normalized Subgroup)}
+\emph{No noncyclic finitely generated subgroup \(C \le N\) is normalized by an element of \(H\) of nonzero \(\chi\)-height.}
+\end{stmt}
+
+\begin{proof}
+Suppose \(C \le N\) is finitely generated, noncyclic, and normalized by \(v_0 \in H\) with \(\chi(v_0) \neq 0\). Its closure \(\overline{C}\) in \(\widehat{H}_p\) cannot be procyclic, for otherwise \(C\) would be finitely generated, torsion-free, noncyclic abelian and contain \(\mathbb{Z}^2\), contradicting \cite[{Theorem A}]{Mor24} that every \(2\)-generated subgroup of \(G\) is free. Hence the elementary abelian Frattini quotient of \(\overline{C}\) has \(\mathbb{F}_p\)-rank at least \(2\), giving two linearly independent continuous homomorphisms \(\overline{C} \to k\).
+
+Choose an open normal subgroup \(O \triangleleft_o \widehat{H}_p\) whose intersection with \(\overline{C}\) lies in both kernels, so both characters extend to \(\overline{C} O\). Setting \(U := H \cap \overline{C} O\) gives a \(p\)-open subgroup containing \(C\) such that \(\operatorname{Hom}(U, k) \to \operatorname{Hom}(C, k)\) has rank at least \(2\). Replace \(v_0\) by a positive power \(v \in U\) and scale \(\chi|_U\) to a surjection \(\nu : U \to \mathbb{Z}\) with \(\nu(v) \neq 0\) and \(\nu(C) = 0\).
+
+For each \(e \ge 1\), Lemma 6.1 shows that the image of \(Z^1(U, M_e)\) in \(\operatorname{Hom}(U, k)\) has codimension \(1\), so it cannot lie in the kernel of restriction to \(C\) (codimension \(\ge 2\)). Pick \(\delta_e \in Z^1(U, M_e)\) whose augmentation is nonzero on some \(c_e \in C\), making \(\delta_e(c_e) \in M_e^\times\) a unit. Since \(C \le \ker(\nu)\), \(\delta_e|_C : C \to M_e\) is a homomorphism, and \(\delta_e(v^j c_e v^{-j}) = u^{j \nu(v)} \delta_e(c_e)\). Because \(\{u^i : 0 \le i < p^e\}\) is a \(k\)-basis of \(M_e = k[u]/(u^{p^e} - 1)\) and multiplication by \(\delta_e(c_e) \in M_e^\times\) is an invertible \(k\)-linear map, the elements \(u^{j \nu(v)} \delta_e(c_e)\) span a \(k\)-subspace of dimension equal to the order of \(u^{\nu(v)}\) in \(M_e^\times\) (equivalently, the order of \(\nu(v)\) in \(\mathbb{Z}/p^e \mathbb{Z}\)), unbounded as \(e \to \infty\), contradicting finite generation of \(C\).
+\end{proof}
+
+\begin{stmt}{Corollary 6.3}
+\emph{The middle factor \(B_0\) in Lemma 5.1 is a finitely generated free group.}
+\end{stmt}
+
+\begin{proof}
+Decompose \(B_0\) into freely indecomposable factors (terminating by Grushko's theorem, or by local indicability and additivity of \(b_1\)). In the Bass--Serre tree of the resulting free-product decomposition of \(N\), every noncyclic freely indecomposable subgroup fixes a unique vertex; applying any automorphism of \(N\) and its inverse (using that distinct vertex stabilizers intersect trivially, as free factors are malnormal) shows that \(\operatorname{Aut}(N)\) permutes the finite set of \(N\)-conjugacy classes of noncyclic indecomposable factors. If any existed, a positive power of conjugation by \(t\) composed with an inner automorphism of \(N\) would yield an element of \(H\) of nonzero \(\chi\)-height normalizing it, contradicting Lemma 6.2. Hence every factor is infinite cyclic.
+\end{proof}
+
+\section{\texorpdfstring{Finite Classifying Complex, Cohomological Dimension, and Surface Recognition}{Finite Classifying Complex, Cohomological Dimension, and Surface Recognition}}
+
+\begin{proof}[Proof of Theorem 2.1]
+Write \(\beta(x) := t x t^{-1}\) on \(N\). Because \(B_0\) is finitely generated, \(\beta(B_0)\) and \(\beta^{-1}(B_0)\) are finitely generated subgroups of \(N\), so their finite generating sets together with the finitely many conjugators \(w_{j, n}\) and \(\beta^{-1}(w_{j, n})\) involve only finitely many outer levels in the free-product decomposition of Lemma 5.1. Enlarging the free middle \(B_0\) of Lemma 5.1 and Corollary 6.3 by absorbing finitely many outer levels \([-M, M]\) (\(M \ge L\)) yields a finitely generated free factor \(B \le N\) containing all \(w_{j, n}\), \(\beta^{-1}(w_{j, n})\), \(\beta(B_0)\), and \(\beta^{-1}(B_0)\). Letting \(L_\pm\) be the free groups of rank \(\mu = d(r - 2)\) on levels \(\pm(M + 1)\), the all-\(n\) conjugation formula of Lemma 5.1 gives \(\beta(B * L_-) \subseteq B * L_+\) and \(\beta^{-1}(B * L_+) \subseteq B * L_-\), whence
+\[
+\beta(B * L_-) = B * L_+. \tag{7.1}
+\]
+Thus \(H\) is the HNN extension \(\widetilde{H} := \langle V, s \mid s b s^{-1} = \beta(b)\; (b \in B) \rangle\) with vertex group \(V := B * L_+\), edge group \(B\), and both edge embeddings identifying \(B\) with free factors of \(V\) by (7.1). Indeed, the natural map \(\Phi : \widetilde{H} \to H = N \rtimes_\beta \langle t \rangle\) (\(V \hookrightarrow N\), \(s \mapsto t\)) is surjective because \(t z_{j, n} t^{-1} = w_{j, n} z_{j, n + 1} w_{j, n}^{-1}\) (\(w_{j, n} \in B\)) generates all \(z_{j, n}\) for \(n > M + 1\) forward from \(L_+\) and all \(z_{j, n}\) for \(n \le -M - 1\) backward from \(z_{j, -M} \in B\). On the exponent kernel \(\widetilde{N} = \ker(\widetilde{H} \to \langle s \rangle)\)---the union of the finite amalgamated strings \(V_{-k} *_{\beta^{-k+1}(B)} \cdots *_{\beta^k(B)} V_k\) (\(V_i := s^i V s^{-i}\))---induction on \(k\) shows that \(\Phi\) embeds each finite string isomorphically onto \(B * \langle z_{j, n} : -M - k \le n \le M + 1 + k,\; |n| > M \rangle \le N\): appending \(V_{i+1} = \beta^{i+1}(B * L_+)\) along \(\beta^{i+1}(B)\) freely adjoins conjugates of level \(M + 2 + i\) by words in earlier levels, and symmetrically prepending \(V_{-i-1} = \beta^{-i}(B * L_-)\) along \(\beta^{-i}(B)\) freely adjoins conjugates of level \(-M - 1 - i\), preserving the free product at every step. Hence \(\Phi : \widetilde{H} \xrightarrow{\sim} H\) is an isomorphism.
+
+Building mapping cylinders on finite roses for \(V\) and \(B\) (with edge maps inducing the free-factor inclusions on fundamental groups) yields a finite \(2\)-dimensional aspherical classifying complex \(K(H, 1)\) with Euler characteristic
+\[
+\chi_{\mathrm{top}}(H) = \bigl(1 - (\operatorname{rk} B + \mu)\bigr) - (1 - \operatorname{rk} B) = -\mu = d(2 - r) = [G : H](2 - 2g). \tag{7.2}
+\]
+Every sufficiently deep term \(G_j \le H\) of our characteristic chain has the corresponding finite cover of \(K(H, 1)\), so (2.2) and (7.2) give
+\[
+b_2(G_j) = [G : G_j](2 - r) - 1 + b_1(G_j) = 1. \tag{7.3}
+\]
+Hence \(\operatorname{cd}_{\mathbb{Z}} H = 2\), and L\"uck's approximation theorem \cite[{Theorem 0.1}]{Lue94} gives \(b_2^{(2)}(H) = 0\).
+
+Ascending to \(G\) across the finite-index normal subgroup \(H \triangleleft G\):
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Finite presentation:} adjoining coset representatives of \(H \backslash G\) with multiplication and conjugation relations gives a finite presentation of \(G\).
+\item
+  \emph{\(\operatorname{cd}_{\mathbb{Z}} G = 2\):} let \(X\) be the universal cover of \(K(H, 1)\) and set \(Y := \{f : G \to X \mid f(hg) = h f(g)\; \forall h \in H\}\) with \(G\)-action \((a \cdot f)(g) = f(ga)\); torsion-freeness of \(G\) makes the cellular \(G\)-action free, giving \(\operatorname{cd}_{\mathbb{Z}} G < \infty\). If \(n := \operatorname{cd}_{\mathbb{Z}} G > 2\), take a \(\mathbb{Z} G\)-module \(M\) with \(H^n(G, M) \neq 0\); the surjection \(\mathbb{Z} G \otimes_{\mathbb{Z} H} M|_H \to M\) induces a surjection in top degree \(n\), contradicting Shapiro's lemma \(H^n(G, \mathbb{Z} G \otimes_{\mathbb{Z} H} M|_H) \cong H^n(H, M|_H) = 0\).
+\item
+  \emph{\(\mathrm{FP}_3(\mathbb{Q})\) and \(b_2^{(2)}(G) = 0\):} comparing the cellular chain complex through degree \(2\) of a finite presentation \(2\)-complex of \(G\) restricted to \(\mathbb{Z} H\) with the length-\(2\) finite free \(\mathbb{Z} H\)-resolution from \(X\) via Schanuel's lemma shows that the second homotopy module is finitely generated over \(\mathbb{Z} H\), hence over \(\mathbb{Z} G\). Thus \(G\) is of type \(\mathrm{FP}_3(\mathbb{Q})\), and the group form of L\"uck approximation \cite[{Theorem 2.9}]{JZM25} along \((G_j)\) with (7.3) yields \(b_2^{(2)}(G) = \lim_{j \to \infty} b_2(G_j)/[G : G_j] = 0\). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{stmt}{Corollary 7.1 (Absolute Profinite Rigidity of Closed Orientable Surface Groups)}
+\emph{Let \(S = \pi_1(\Sigma_g)\) (\(g \ge 2\)) be a closed orientable surface group, and let \(H\) be any finitely generated, residually finite group with \(\widehat{H} \cong \widehat{S}\). Then \(H \cong S\).}
+\end{stmt}
+
+\begin{proof}
+By \cite[{Theorem 1.1}]{JZ23}, \(H\) is residually-\(p\) for every prime \(p\), and \(\widehat{H}_p \cong \widehat{S}_p\). Theorem 2.1 gives \(\operatorname{cd}_{\mathbb{Z}} H = 2\) and \(b_2^{(2)}(H) = 0\), which are precisely the hypotheses of Jaikin-Zapirain--Morales \cite[{Theorem C}]{JZM25}, concluding \(H \cong S\).
+\end{proof}
+
+\partheading{Part II. Extended-MCG Transfer, Canonical Fuchsian Recovery, and NEC Rigidity}
+
+\section{\texorpdfstring{Mod-\(3\) Faithfulness for \(\mathrm{Mod}^\pm(\Sigma_g)\), NEC Realization, and Proof of Theorem A}{Mod-3 Faithfulness for the Extended Mapping Class Group, NEC Realization, and Proof of Theorem A}}
+
+We first extend mod-\(3\) homological faithfulness from \(\mathrm{Mod}^+(\Sigma_g)\) to the full \emph{extended} mapping class group \(\mathrm{Mod}^\pm(\Sigma_g) = \pi_0 \operatorname{Diff}(\Sigma_g) \cong \mathrm{Out}(\pi_1(\Sigma_g))\) \cite[{Theorem 8.1}]{FM12}. For cocompact Fuchsian groups, where only \(\mathrm{Mod}^+(\Sigma_g)\) occurs, the finite-extension transfer of this section is carried out in the companion paper \cite[{\S{}8}]{Goe26c}; here orientation-reversing mapping classes must also be handled.
+
+\begin{stmt}{Lemma 8.1 (Torsion-Freeness of the Level-\(3\) Kernel in \(\mathrm{Mod}^\pm(\Sigma_g)\))}
+\emph{Let \(\Sigma_g\) be a closed, connected, orientable surface of genus \(g \ge 2\). Every nontrivial finite-order element \(\alpha \in \mathrm{Mod}^\pm(\Sigma_g)\) acts nontrivially on \(H_1(\Sigma_g; \mathbb{Z}/3\mathbb{Z})\).}
+\end{stmt}
+
+\begin{proof}
+Suppose \(\alpha \in \mathrm{Mod}^\pm(\Sigma_g)\) has finite order \(m > 1\) and acts trivially on \(H_1(\Sigma_g; \mathbb{Z}/3\mathbb{Z})\).
+
+First suppose \(\alpha\) is orientation-reversing (\(\alpha \in \mathrm{Mod}^\pm(\Sigma_g) \setminus \mathrm{Mod}^+(\Sigma_g)\)). By the universal coefficient theorem, \(\alpha^*\) acts as the identity on \(H^1(\Sigma_g; \mathbb{Z}/3\mathbb{Z}) \cong \operatorname{Hom}(H_1(\Sigma_g; \mathbb{Z}/3\mathbb{Z}), \mathbb{Z}/3\mathbb{Z})\). By Poincar\'e duality over \(\mathbb{Z}/3\mathbb{Z}\), the cup product
+\[
+\smile \;:\; H^1(\Sigma_g; \mathbb{Z}/3\mathbb{Z}) \times H^1(\Sigma_g; \mathbb{Z}/3\mathbb{Z}) \longrightarrow H^2(\Sigma_g; \mathbb{Z}/3\mathbb{Z}) \cong \mathbb{Z}/3\mathbb{Z}
+\]
+is nondegenerate, hence surjective. By naturality of the cup product, for all \(x, y \in H^1(\Sigma_g; \mathbb{Z}/3\mathbb{Z})\),
+\[
+\alpha^*(x \smile y) = \alpha^*(x) \smile \alpha^*(y) = x \smile y,
+\]
+so \(\alpha^*\) acts as \(+1\) on \(H^2(\Sigma_g; \mathbb{Z}/3\mathbb{Z})\). On the other hand, because \(\alpha\) is orientation-reversing, \(\alpha_*([\Sigma_g]) = -[\Sigma_g]\) in \(H_2(\Sigma_g; \mathbb{Z})\), so \(\alpha^*\) acts as \(-1\) on \(H^2(\Sigma_g; \mathbb{Z}/3\mathbb{Z}) \cong \mathbb{Z}/3\mathbb{Z}\). Since \(+1 \not\equiv -1 \pmod{3}\), this is a contradiction.
+
+Thus \(\alpha \in \mathrm{Mod}^+(\Sigma_g)\) must be orientation-preserving. We recall Minkowski's elementary theorem that \(\ker(\mathrm{GL}_d(\mathbb{Z}) \to \mathrm{GL}_d(\mathbb{Z}/3\mathbb{Z}))\) is torsion-free for all \(d \ge 1\): any nontrivial finite-order element has a power \(A \in \mathrm{GL}_d(\mathbb{Z})\) of prime order \(\ell\), and writing \(A = I + 3^k B\) with \(k \ge 1\) and \(B \in M_d(\mathbb{Z}) \setminus 3 M_d(\mathbb{Z})\), expanding \(I = A^\ell = I + \ell 3^k B + \sum_{j = 2}^\ell \binom{\ell}{j} 3^{jk} B^j\) gives \(\ell B \equiv 0 \pmod{3}\) when \(\ell \neq 3\) (dividing by \(3^k\)) and \(B \equiv 0 \pmod{3}\) when \(\ell = 3\) (dividing by \(3^{k + 1}\), since \(2k + 1 \ge k + 2\) and \(3k \ge k + 2\)), contradicting \(B \notin 3 M_d(\mathbb{Z})\).
+
+Applying Minkowski's theorem to \(\alpha_* \in \mathrm{GL}_{2g}(\mathbb{Z})\) shows that \(\alpha_* = \mathrm{id}\) on \(H_1(\Sigma_g; \mathbb{Z})\). By Kerckhoff's Nielsen realization theorem \cite[{Theorem 5}]{Ker83}, \(\alpha\) is realized by a nontrivial orientation-preserving isometry \(f\) of order \(m\) for some hyperbolic metric on \(\Sigma_g\). At every fixed point \(x \in \operatorname{Fix}(f)\), the differential \(df_x \in \mathrm{SO}(T_x \Sigma_g) \cong \mathrm{SO}(2)\) is a nontrivial rotation by \(\theta \in (0, 2\pi)\), so \(x\) is isolated with local Lefschetz index \(\operatorname{sgn}\det(\mathrm{id} - df_x) = \operatorname{sgn}(2 - 2\cos\theta) = +1\). Yet the Lefschetz fixed-point formula yields
+\[
+0 \le |\operatorname{Fix}(f)| = \sum_{i = 0}^2 (-1)^i \operatorname{tr}\bigl(f_*|_{H_i(\Sigma_g; \mathbb{Q})}\bigr) = 1 - 2g + 1 = 2 - 2g < 0,
+\]
+a contradiction.
+\end{proof}
+
+We next record centerless extension uniqueness for later use.
+
+\begin{stmt}{Lemma 8.2 (Centerless Extension Uniqueness)}
+\emph{Let \(S\) be a group with trivial center (\(Z(S) = \{1\}\)), let \(Q\) be a group, and let \(1 \to S \to E_i \xrightarrow{\pi_i} Q \to 1\) (\(i = 1, 2\)) be two short exact sequences inducing the same outer action \(\rho : Q \to \mathrm{Out}(S)\). Then \(E_1 \cong E_2\).}
+\end{stmt}
+
+\begin{proof}
+Since \(Z(S) = \{1\}\), conjugation \(\operatorname{ad} : S \xrightarrow{\sim} \operatorname{Inn}(S) \triangleleft \mathrm{Aut}(S)\) is an isomorphism. For each \(i \in \{1, 2\}\), sending \(e \in E_i\) to \((\operatorname{ad}(e)|_S, \pi_i(e))\) yields a homomorphism from \(E_i\) to the fiber product \(\mathrm{Aut}(S) \times_{\mathrm{Out}(S)} Q\) fitting into a morphism of short exact sequences that is the identity on \(S\) and \(Q\), hence an isomorphism by the Five Lemma. Thus \(E_1 \cong \mathrm{Aut}(S) \times_{\mathrm{Out}(S)} Q \cong E_2\).
+\end{proof}
+
+\begin{stmt}{Proposition 8.3 (Profinite NEC Realization and Canonical Fuchsian Recovery)}
+\emph{Let \(\Gamma \subset \mathrm{Isom}(\mathbb{H}^2)\) be a proper cocompact hyperbolic NEC group with orientation-preserving index-\(2\) Fuchsian subgroup \(\Gamma^+ := \Gamma \cap \mathrm{PSL}(2, \mathbb{R})\). Let \(\Lambda\) be any finitely generated, residually finite group with a topological isomorphism \(\phi : \widehat{\Lambda} \xrightarrow{\sim} \widehat{\Gamma}\). Then:}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{\(\Lambda\) is isomorphic to a proper cocompact hyperbolic NEC group in \(\mathrm{Isom}(\mathbb{H}^2)\);}
+\item
+  \emph{under this identification, \(\phi(\overline{\Lambda^+}) = \overline{\Gamma^+}\) and \(\Lambda^+ \cong \Gamma^+\);}
+\item
+  \emph{\(\chi_{\mathrm{orb}}(\Lambda) = \chi_{\mathrm{orb}}(\Gamma)\) and \(\Lambda^{\mathrm{ab}} \cong \Gamma^{\mathrm{ab}}\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+Since \(\Gamma^+ \subset \mathrm{PSL}(2, \mathbb{R})\) is a cocompact Fuchsian group, by Selberg's lemma \cite{Sel60} it contains a torsion-free finite-index subgroup; taking its normal core inside \(\Gamma\) yields a normal torsion-free finite-index subgroup \(S \triangleleft_f \Gamma\) contained in \(\Gamma^+\), so \(S \cong \pi_1(\Sigma_{g_S})\) with \(g_S \ge 2\). Set \(Q := \Gamma / S\) (finite of order \(D = [\Gamma : S]\)) and \(Q^+ := \Gamma^+ / S \triangleleft_2 Q\).
+
+Because \(\Gamma \subset \mathrm{Isom}(\mathbb{H}^2)\) is discrete and \(S\) is a cocompact lattice, any \(\gamma \in C_\Gamma(S)\) fixes the endpoints of every hyperbolic axis of \(S\)---a dense subset of \(\partial \mathbb{H}^2\)---forcing \(\gamma = \mathrm{id}\). Thus \(Q = \Gamma/S\) acts faithfully by isometries on \(\Sigma_{g_S} = \mathbb{H}^2 / S\), giving an embedding \(\rho_\Gamma : Q \hookrightarrow \mathrm{Mod}^\pm(\Sigma_{g_S}) = \mathrm{Out}(S)\) with \(\rho_\Gamma^{-1}(\mathrm{Mod}^+(\Sigma_{g_S})) = Q^+\).
+
+By \cite[{Corollaries 2.8--2.9}]{BCR16}, the subgroup \(H := \iota_\Lambda^{-1}(\phi^{-1}(\overline{S})) \triangleleft_f \Lambda\) is finitely generated (Schreier's lemma), residually finite, of index \(D = [\Gamma : S]\), with \(\widehat{H} \cong \overline{H} = \phi^{-1}(\overline{S}) \cong \overline{S} \cong \widehat{S}\), and \(\phi\) induces an isomorphism of short exact sequences from \(1 \to \widehat{H} \to \widehat{\Lambda} \to Q \to 1\) to \(1 \to \widehat{S} \to \widehat{\Gamma} \to Q \to 1\) (identifying \(\Lambda/H\) with \(Q\) via \(\bar\phi : \Lambda/H \xrightarrow{\sim} \Gamma/S = Q\)). By Corollary 7.1, \(H \cong S \cong \pi_1(\Sigma_{g_S})\).
+
+By Lemma 8.1, the mod-\(3\) homological representation \(Q \to \mathrm{Aut}(H_1(S; \mathbb{Z}/3\mathbb{Z}))\) is injective. Since \(H_1(S; \mathbb{Z}/3\mathbb{Z}) = S / [S, S]S^3 \cong H_1(\widehat{S}; \mathbb{Z}/3\mathbb{Z})\) canonically and \(Q\)-equivariantly (and likewise for \(H\)), transferring across \(\phi\) shows that \(Q \to \mathrm{Aut}(H_1(H; \mathbb{Z}/3\mathbb{Z}))\) is injective. As this action factors through the outer action \(\rho_\Lambda : Q \to \mathrm{Out}(H) \cong \mathrm{Mod}^\pm(\Sigma_{g_S})\), it follows that \(\rho_\Lambda\) is injective.
+
+By Kerckhoff's Nielsen realization theorem \cite[{Theorem 5}]{Ker83}---which explicitly encompasses finite subgroups of the extended mapping class group \(\mathrm{Mod}^\pm(\Sigma_{g_S})\) including orientation-reversing mapping classes---there exists a hyperbolic metric on \(\Sigma_{g_S}\) for which \(\rho_\Lambda(Q)\) is realized as a finite group of hyperbolic isometries (orientation-preserving and orientation-reversing). Lifting this isometric action to the universal cover \(\widetilde{\Sigma}_{g_S} = \mathbb{H}^2\) yields a discrete cocompact subgroup \(\Lambda' \subset \mathrm{Isom}(\mathbb{H}^2)\) fitting into a short exact sequence \(1 \to H \to \Lambda' \to Q \to 1\) with the exact same outer action \(\rho_\Lambda : Q \hookrightarrow \mathrm{Out}(H)\) as \(\Lambda\). Since \(Z(H) = \{1\}\) (\(g_S \ge 2\)), Lemma 8.2 gives \(\Lambda \cong \Lambda' \subset \mathrm{Isom}(\mathbb{H}^2)\).
+
+Since \(\Sigma_{g_S} = \mathbb{H}^2 / H\) is orientable, the deck group \(H\) lies in \(\Lambda^+ := \Lambda \cap \mathrm{PSL}(2, \mathbb{R})\). We now verify that \(\Lambda\) is a \emph{proper} NEC group and that \(\phi(\overline{\Lambda^+}) = \overline{\Gamma^+}\). By \cite[{Theorem 2.13}]{BCR16}, the closed orientable surface groups \(S\) and \(H \cong S\) are good in the sense of Serre, so the natural maps \(H^2(\widehat{S}; \mathbb{Z}/3\mathbb{Z}) \xrightarrow{\sim} H^2(S; \mathbb{Z}/3\mathbb{Z})\) and \(H^2(\widehat{H}; \mathbb{Z}/3\mathbb{Z}) \xrightarrow{\sim} H^2(H; \mathbb{Z}/3\mathbb{Z})\) are \(Q\)-equivariant isomorphisms of \(1\)-dimensional \(\mathbb{Z}/3\mathbb{Z}\)-vector spaces (where \(Q\) acts via its outer action on the surface kernel, which induces a well-defined action on cohomology with trivial coefficients \(\mathbb{Z}/3\mathbb{Z}\)). Since \(\phi\) intertwines the outer \(Q\)-action on \(\widehat{H}\) with the outer \(Q\)-action on \(\widehat{S}\), an element \(q \in Q\) acts as \(+1\) on \(H^2(H; \mathbb{Z}/3\mathbb{Z})\) if and only if \(\bar\phi(q)\) acts as \(+1\) on \(H^2(S; \mathbb{Z}/3\mathbb{Z})\). On any closed orientable hyperbolic surface \(\Sigma_{g_S}\), an isometry acts as \(+1\) on \(H^2(\Sigma_{g_S}; \mathbb{Z}/3\mathbb{Z})\) if and only if it is orientation-preserving (orientation-reversing isometries act as \(-1 \not\equiv +1 \pmod{3}\)). Consequently:
+
+\begin{itemize}
+\tightlist
+\item
+  because \(Q \neq Q^+\), \(\Lambda\) contains orientation-reversing isometries, so \(\Lambda\) is a proper cocompact hyperbolic NEC group;
+\item
+  \(\Lambda^+ / H = \bar\phi^{-1}(Q^+)\), so \(\Lambda^+ = \iota_\Lambda^{-1}(\phi^{-1}(\overline{\Gamma^+}))\) and \(\phi(\overline{\Lambda^+}) = \overline{\Gamma^+}\).
+\end{itemize}
+
+From \(\phi(\overline{\Lambda^+}) = \overline{\Gamma^+}\) and \cite[{Corollaries 2.8--2.9}]{BCR16} we obtain \(\widehat{\Lambda^+} \cong \overline{\Lambda^+} \cong \overline{\Gamma^+} \cong \widehat{\Gamma^+}\). Since both \(\Lambda^+\) and \(\Gamma^+\) are cocompact Fuchsian groups (lattices in the connected Lie group \(\mathrm{PSL}(2, \mathbb{R})\)), Bridson--Conder--Reid \cite[{Theorem 1.1}]{BCR16} yields \(\Lambda^+ \cong \Gamma^+\). Finally, \(\chi_{\mathrm{orb}}(\Lambda) = \frac{1}{2}\chi_{\mathrm{orb}}(\Lambda^+) = \frac{1}{2}\chi_{\mathrm{orb}}(\Gamma^+) = \chi_{\mathrm{orb}}(\Gamma)\), and \(\widehat{\Lambda} \cong \widehat{\Gamma}\) induces an isomorphism of profinite completions of the abelianizations \(\widehat{\Lambda^{\mathrm{ab}}} \cong \widehat{\Gamma^{\mathrm{ab}}}\), whence \(\Lambda^{\mathrm{ab}} \cong \Gamma^{\mathrm{ab}}\) because finitely generated abelian groups are determined by their profinite completions.
+\end{proof}
+
+\subsection*{\texorpdfstring{NEC signatures and the orientation double cover}{NEC signatures and the orientation double cover}}
+
+Recall from Macbeath \cite[{Theorems 1 and 2}]{Mac67} and Singerman \cite{Sin74} that every proper cocompact hyperbolic NEC group \(\Lambda \subset \mathrm{Isom}(\mathbb{H}^2)\) is classified up to isomorphism by its \emph{NEC signature}
+\[
+\sigma(\Lambda) = \bigl(g;\; \pm;\; [a_1, \dots, a_u];\; \{(b_{1,1}, \dots, b_{1, s_1}), \dots, (b_{k,1}, \dots, b_{k, s_k})\}\bigr), \tag{8.1}
+\]
+where \(g \ge 0\) is the genus of the underlying compact \(2\)-manifold \(M\) of \(\mathcal{O} = \mathbb{H}^2 / \Lambda\) (with sign \(+\) if \(M\) is orientable, \(\alpha := 2\), and sign \(-\) if \(M\) is non-orientable, \(\alpha := 1\), \(g \ge 1\)), \(a_1, \dots, a_u \ge 2\) (\(u \ge 0\)) are the orders of the interior cone points, \(k \ge 0\) is the number of mirror boundary circles of \(M\) (with \(k \ge 1\) when the sign is \(+\)), and \((b_{j,1}, \dots, b_{j, s_j})\) (\(s_j \ge 0\), \(b_{j,\ell} \ge 2\)) is the cyclic sequence of dihedral corner-reflector orders along the \(j\)-th mirror boundary circle. Two NEC signatures define isomorphic groups if and only if they agree after permuting the interior cone orders \(a_i\), permuting the period cycles, and cyclically shifting each period cycle, with reversal of cyclic orders permitted \emph{simultaneously} on all boundary components when the quotient surface is orientable (\(+\)) and \emph{independently} on each boundary component when the quotient surface is non-orientable (\(-\)) \cite[{Theorems 1 and 2}]{Mac67}. The orbifold Euler characteristic is
+\[
+\chi_{\mathrm{orb}}(\Lambda) = 2 - \alpha g - k - \sum_{i = 1}^u \left(1 - \frac{1}{a_i}\right) - \frac{1}{2} \sum_{j = 1}^k \sum_{\ell = 1}^{s_j} \left(1 - \frac{1}{b_{j,\ell}}\right) < 0. \tag{8.2}
+\]
+
+\begin{stmt}{Lemma 8.4 (Canonical Fuchsian Subgroup Signature, cf. \cite[{Theorem 2}]{Sin74})}
+\emph{For a proper cocompact hyperbolic NEC group \(\Lambda\) with signature (8.1), the canonical orientation-preserving index-\(2\) Fuchsian subgroup \(\Lambda^+\) has Fuchsian signature \((g_+; [m_1, \dots, m_r])\), where:}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{\(g_+ = \alpha g + k - 1\);}
+\item
+  \emph{the unordered multiset \([m_1, \dots, m_r]\) of cone orders of \(\Lambda^+\) consists of two copies of each interior cone order \(a_i\) (\(1 \le i \le u\)) together with one copy of each corner-reflector order \(b_{j,\ell}\) (\(1 \le j \le k\), \(1 \le \ell \le s_j\)); in particular, \(r = 2u + \sum_{j = 1}^k s_j\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+The orientation double cover \(\mathcal{O}^+ = \mathbb{H}^2 / \Lambda^+ \to \mathcal{O} = \mathbb{H}^2 / \Lambda\) is a degree-\(2\) orbifold covering. Under this covering, the preimage of an interior cone point of stabilizer \(C_{a_i} \le \mathrm{PSL}(2, \mathbb{R})\) consists of two points of \(\mathcal{O}^+\) each with stabilizer \(C_{a_i}\); the preimage of a mirror edge (stabilizer \(C_2 \not\subset \mathrm{PSL}(2, \mathbb{R})\)) is a single smooth arc in \(\mathcal{O}^+\) with trivial stabilizer in \(\Lambda^+\); and the preimage of a corner reflector of stabilizer \(D_{b_{j,\ell}}\) is a single cone point of \(\mathcal{O}^+\) with stabilizer \(D_{b_{j,\ell}} \cap \mathrm{PSL}(2, \mathbb{R}) = C_{b_{j,\ell}}\). This proves (2). For (1), comparing the orbifold Euler characteristic identity \(\chi_{\mathrm{orb}}(\Lambda^+) = 2 \chi_{\mathrm{orb}}(\Lambda)\) with (8.2) and (2) gives
+\[
+2 - 2 g_+ - \sum_{i = 1}^u 2\left(1 - \frac{1}{a_i}\right) - \sum_{j = 1}^k \sum_{\ell = 1}^{s_j} \left(1 - \frac{1}{b_{j,\ell}}\right) = 2(2 - \alpha g - k) - \sum_{i = 1}^u 2\left(1 - \frac{1}{a_i}\right) - \sum_{j = 1}^k \sum_{\ell = 1}^{s_j} \left(1 - \frac{1}{b_{j,\ell}}\right),
+\]
+whence \(2 - 2 g_+ = 4 - 2\alpha g - 2k\), i.e. \(g_+ = \alpha g + k - 1\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem A]
+Parts (1) and (2) are Proposition 8.3. For (3), let \((g_+; [m_1, \dots, m_r])\) be the Fuchsian signature of \(\Gamma^+\). For every \(\Lambda \in \mathfrak{g}(\Gamma)\), Proposition 8.3 shows that \(\Lambda\) is a proper cocompact hyperbolic NEC group with \(\Lambda^+ \cong \Gamma^+\). Since isomorphic cocompact Fuchsian groups have the same signature, the NEC signature (8.1) of \(\Lambda\) satisfies \(\alpha g + k = g_+ + 1\) and \(2u + \sum_{j = 1}^k s_j = r\), with all \(a_i\) and \(b_{j,\ell}\) drawn from the fixed finite multiset \([m_1, \dots, m_r]\) by Lemma 8.4. There are only finitely many choices for \((g, \alpha, k)\), finitely many partitions of \([m_1, \dots, m_r]\) into doubled pairs \(a_i\) and corner tuples \((b_{j, 1}, \dots, b_{j, s_j})\), and finitely many cyclic orderings per boundary circle. Since the NEC signature determines \(\Lambda\) up to isomorphism \cite[{Theorems 1 and 2}]{Mac67}, \(\mathfrak{g}(\Gamma)\) is finite.
+\end{proof}
+
+\section{\texorpdfstring{Proof of Theorem B}{Proof of Theorem B}}
+
+We now prove unconditional absolute profinite rigidity for each of the three infinite families in Theorem B.
+
+\subsection*{\texorpdfstring{9.1. Closed non-orientable surface groups \(\pi_1(N_k)\) (\(k \ge 1\))}{9.1. Closed non-orientable surface groups pi1(N\_k) (k >= 1)}}
+
+Let \(\Gamma = \pi_1(N_k)\) (\(k \ge 1\)) and let \(\Lambda\) be a finitely generated, residually finite group with an isomorphism \(\phi : \widehat{\Lambda} \xrightarrow{\sim} \widehat{\Gamma}\).
+
+\begin{itemize}
+\item
+  \emph{Case \(k = 1\) (\(\mathbb{R}P^2\)):} Here \(\Gamma \cong C_2\) is finite, so \(\widehat{\Lambda} \cong C_2\); since \(\Lambda\) is residually finite, \(\iota_\Lambda : \Lambda \hookrightarrow \widehat{\Lambda}\) is injective with dense image in a finite discrete group, giving \(\Lambda \cong C_2 = \Gamma\).
+\item
+  \emph{Case \(k = 2\) (Klein bottle \(K\)):} Here \(\Gamma = \pi_1(K) = \langle a, b \mid a b a^{-1} = b^{-1} \rangle \cong \mathbb{Z} \rtimes \mathbb{Z}\) contains the normal index-\(2\) free abelian subgroup \(T := \langle a^2, b \rangle \cong \mathbb{Z}^2\). Setting \(L := \iota_\Lambda^{-1}(\phi^{-1}(\overline{T})) \triangleleft_2 \Lambda\), \cite[{Corollaries 2.8--2.9}]{BCR16} imply that \(L\) is finitely generated, residually finite, of index \(2\) in \(\Lambda\), with \(\widehat{L} \cong \widehat{\mathbb{Z}^2}\). Since \(\widehat{\mathbb{Z}^2}\) is abelian and \(L \hookrightarrow \widehat{L}\), \(L\) is finitely generated abelian with profinite completion \(\widehat{\mathbb{Z}^2}\), hence \(L \cong \mathbb{Z}^2\), giving a short exact sequence \(1 \to L \to \Lambda \to C_2 \to 1\).
+
+  Moreover, \(\Gamma = \pi_1(K)\) is residually finite, good (by \cite[{Lemma 2.12}]{BCR16} applied to \(1 \to \mathbb{Z} \to \pi_1(K) \to \mathbb{Z} \to 1\)), and has \(\operatorname{cd}(\Gamma) = 2 < \infty\) (as \(K\) is a closed aspherical \(2\)-manifold). By \cite[{Corollary 2.16}]{BCR16}, \(\widehat{\Gamma} \cong \widehat{\Lambda}\) is torsion-free, so \(\Lambda\) is torsion-free. Pick \(t \in \Lambda \setminus L\), and let \(M \in \mathrm{GL}(L) \cong \mathrm{GL}_2(\mathbb{Z})\) be the conjugation action of \(t\) on \(L\) (so \(M^2 = I\)). Because \(\Lambda\) is non-abelian (\(\widehat{\Lambda} \cong \widehat{\Gamma}\) surjects onto \(S_3\)) we have \(M \neq I\). Because \(\Lambda\) is torsion-free, \(t^2 \in L \setminus \{0\}\) is a nonzero vector fixed by \(M\). Thus \(M \in \mathrm{GL}_2(\mathbb{Z})\) has \(M^2 = I\), \(M \neq I\), and eigenvalue \(+1\), so its eigenvalues are \(\{+1, -1\}\).
+
+  In \(\mathrm{GL}_2(\mathbb{Z})\), every involution with eigenvalues \(\{+1, -1\}\) is conjugate to either \(M_1 = \operatorname{diag}(1, -1)\) or \(M_2 = \bigl(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\bigr)\): indeed, letting \(L^\pm := \{v \in L : Mv = \pm v\} \cong \mathbb{Z}\) be the primitive rank-\(1\) eigensublattices with primitive generators \(u_+ \in L^+\) and \(u_- \in L^-\), the quotient \(L / (L^+ \oplus L^-)\) is killed by \(2\) (since \(2v = (v + Mv) + (v - Mv) \in L^+ \oplus L^-\)) and is cyclic of order \(1\) or \(2\) (as \(L/L^+ \cong \mathbb{Z}\)), giving \(M_1\) when \([L : L^+ \oplus L^-] = 1\) and \(M_2\) (with basis \(e_1 = \frac{1}{2}(u_+ + u_-)\), \(e_2 = \frac{1}{2}(u_+ - u_-)\)) when \([L : L^+ \oplus L^-] = 2\).
+
+  \begin{itemize}
+  \tightlist
+  \item
+    If \(M\) is conjugate to \(M_2\): in coordinates where \(M(x, y) = (y, x)\), \(t^2 \in L^+\) has the form \((m, m)\) for some \(m \in \mathbb{Z}\). Setting \(t' := t \cdot (-m, 0)\) gives \((t')^2 = t^2 + M(-m, 0) + (-m, 0) = (m, m) + (0, -m) + (-m, 0) = (0, 0)\), so \(t'\) has order \(2\) in \(\Lambda\), contradicting torsion-freeness of \(\Lambda\).
+  \item
+    Therefore \(M\) is conjugate to \(M_1\): in coordinates where \(M(x, y) = (x, -y)\), \(t^2 = (m, 0)\) for some \(m \in \mathbb{Z}\). For any \(c \in \mathbb{Z}\), \((t \cdot (c, 0))^2 = (m + 2c, 0)\). Torsion-freeness rules out \(m\) even (taking \(c = -m/2\) would give order \(2\)), so \(m\) is odd. Choosing \(c = (1 - m)/2\) gives \(t' := t \cdot (c, 0)\) with \((t')^2 = (1, 0) = e_1\) and \(t' e_2 (t')^{-1} = e_2^{-1}\). Hence \(a \mapsto t'\), \(b \mapsto e_2\) defines a homomorphism \(\pi_1(K) = \langle a, b \mid a b a^{-1} = b^{-1} \rangle \to \Lambda\). It maps \(\langle a^2, b \rangle\) isomorphically onto \(L\) (the basis \(a^2, b\) goes to the basis \(e_1, e_2\)) and induces an isomorphism of the quotients of order \(2\), so it is an isomorphism by the five lemma, and \(\Lambda \cong \pi_1(K)\).
+  \end{itemize}
+\item
+  \emph{Case \(k \ge 3\) (hyperbolic closed non-orientable surfaces \(N_k\)):} Here \(\Gamma = \pi_1(N_k)\) is a torsion-free proper cocompact hyperbolic NEC group with signature \((k; -; []; \{\})\) and canonical Fuchsian subgroup \(\Gamma^+ \cong \pi_1(\Sigma_{k - 1})\) (\(k - 1 \ge 2\)). By Theorem A, \(\Lambda\) is a proper cocompact hyperbolic NEC group with \(\Lambda^+ \cong \pi_1(\Sigma_{k - 1})\). Furthermore, \(\Gamma\) is residually finite, good (by \cite[{Lemma 2.12 and Theorem 2.13}]{BCR16} applied to \(1 \to \pi_1(\Sigma_{k - 1}) \to \pi_1(N_k) \to C_2 \to 1\)), and has \(\operatorname{cd}(\Gamma) = 2 < \infty\) (as \(N_k\) is a closed aspherical \(2\)-manifold). By \cite[{Corollary 2.16}]{BCR16}, \(\widehat{\Gamma} \cong \widehat{\Lambda}\) is torsion-free, so \(\Lambda\) is a torsion-free proper cocompact hyperbolic NEC group. Hence its signature (8.1) has \(u = 0\) and \(k_{\mathrm{mirrors}} = 0\) (any mirror boundary yields a reflection of order \(2\) in \(\Lambda\)), so \(\sigma(\Lambda) = (k'; -; []; \{\})\) for some \(k' \ge 3\). By Lemma 8.4, \(k' - 1 = g(\Lambda^+) = g(\Gamma^+) = k - 1\), giving \(k' = k\) and \(\Lambda \cong \pi_1(N_k)\).
+\end{itemize}
+
+\subsection*{\texorpdfstring{9.2. All hyperbolic triangle reflection (Coxeter) groups \(\Delta^*(p, q, r)\)}{9.2. All hyperbolic triangle reflection (Coxeter) groups Delta*(p, q, r)}}
+
+Let \(\Gamma = \Delta^*(p, q, r) = \langle a, b, c \mid a^2 = b^2 = c^2 = (ab)^p = (bc)^q = (ca)^r = 1 \rangle\) with integers \(p, q, r \ge 2\) satisfying \(1/p + 1/q + 1/r < 1\). Its NEC signature is \((0; +; []; \{(p, q, r)\})\), its canonical Fuchsian subgroup is the hyperbolic triangle group \(\Gamma^+ = \Delta(p, q, r)\) with signature \((0; [p, q, r])\), and because \(\Gamma\) is generated by three involutions \(a, b, c\), its abelianization \(\Gamma^{\mathrm{ab}}\) has exponent \(2\).
+
+Let \(\Lambda\) be any finitely generated, residually finite group with \(\widehat{\Lambda} \cong \widehat{\Gamma}\). By Theorem A, \(\Lambda\) is a proper cocompact hyperbolic NEC group with \(\Lambda^+ \cong \Delta(p, q, r)\) and \(\Lambda^{\mathrm{ab}} \cong \Gamma^{\mathrm{ab}}\) (in particular, \(\Lambda^{\mathrm{ab}}\) has exponent \(2\)). Let \(\Lambda\) have NEC signature (8.1). Applying Lemma 8.4 to \(\Lambda^+ \cong (0; [p, q, r])\) yields:
+\[
+\alpha g + k - 1 = 0, \qquad 2u + \sum_{j = 1}^k s_j = 3.
+\]
+Since \(\alpha g \ge 0\) and \(k \ge 0\), the equation \(\alpha g + k = 1\) admits only two solutions:
+
+\begin{itemize}
+\item
+  \((g = 1, \alpha = 1, k = 0)\): then \(\sum_{j = 1}^k s_j = 0\), so \(2u = 3\), impossible.
+\item
+  \((g = 0, \alpha = 2, k = 1)\): then \(2u + s_1 = 3\), leaving only two possibilities:
+
+  \begin{enumerate}
+  \tightlist
+  \item
+    \(u = 1, s_1 = 1\): by Lemma 8.4(2), the multiset \([a_1, a_1, b_{1,1}]\) equals \([p, q, r]\), so two of \(\{p, q, r\}\) are equal (without loss of generality \(p = q = a_1\) and \(r = b_{1,1}\)). From \(2/p + 1/r < 1\) we must have \(p \ge 3\) (if \(p = 2\), then \(2/2 + 1/r > 1\)). By Macbeath's presentation \cite[{\S{}5}]{Mac67}, the NEC group of signature \((0; +; [p]; \{(r)\})\) is presented by
+    \[
+    \Lambda \cong \langle x, e, c_0, c_1 \mid x^p = c_0^2 = c_1^2 = (c_0 c_1)^r = 1,\; e^{-1} c_0 e = c_1,\; x e = 1 \rangle.
+    \]
+    Abelianizing eliminates \(e = -x\) and \(c_1 = c_0\) (while \(2 r c_0 = 0\) is already implied by \(2 c_0 = 0\)), yielding \(\Lambda^{\mathrm{ab}} \cong \mathbb{Z}/p\mathbb{Z} \oplus \mathbb{Z}/2\mathbb{Z}\). Since \(p \ge 3\), \(\Lambda^{\mathrm{ab}}\) contains an element of order \(p \ge 3\), contradicting that \(\Lambda^{\mathrm{ab}} \cong \Gamma^{\mathrm{ab}}\) has exponent \(2\).
+  \item
+    \(u = 0, s_1 = 3\): then \(\{b_{1,1}, b_{1,2}, b_{1,3}\} = \{p, q, r\}\). Since any permutation of three points on a circle is a cyclic shift or reversal (and \(k = 1\) has a single boundary component), the NEC signature of \(\Lambda\) is \((0; +; []; \{(p, q, r)\})\), so \(\Lambda \cong \Delta^*(p, q, r)\).
+  \end{enumerate}
+\end{itemize}
+
+\subsection*{\texorpdfstring{9.3. All compact right-angled hyperbolic \(m\)-gon Coxeter groups (\(m \ge 5\))}{9.3. All compact right-angled hyperbolic m-gon Coxeter groups (m >= 5)}}
+
+Let \(\Gamma = \Gamma(2, \dots, 2) = \langle c_1, \dots, c_m \mid c_i^2 = 1,\; (c_i c_{i + 1})^2 = 1 \; (i \bmod m) \rangle\) with \(m \ge 5\). Its NEC signature is \((0; +; []; \{(2, \dots, 2)\})\) (\(m\) corners of order \(2\)), its canonical Fuchsian subgroup is \(\Gamma^+ \cong (0; [2, \dots, 2])\) (\(g_+ = 0\) with \(m\) cone points of order \(2\)), and its abelianization is \(\Gamma^{\mathrm{ab}} \cong (\mathbb{Z}/2\mathbb{Z})^m\).
+
+Let \(\Lambda\) be any finitely generated, residually finite group with \(\widehat{\Lambda} \cong \widehat{\Gamma}\). By Theorem A, \(\Lambda\) is a proper cocompact hyperbolic NEC group with \(\Lambda^+ \cong (0; [2, \dots, 2])\) and \(\Lambda^{\mathrm{ab}} \cong (\mathbb{Z}/2\mathbb{Z})^m\). Let \(\Lambda\) have NEC signature (8.1). By Lemma 8.4:
+\[
+\alpha g + k - 1 = 0, \qquad 2u + \sum_{j = 1}^k s_j = m, \qquad a_i = 2 \; (1 \le i \le u), \qquad b_{j,\ell} = 2 \; (1 \le j \le k,\; 1 \le \ell \le s_j).
+\]
+Again \(\alpha g + k = 1\) yields exactly two cases:
+
+\begin{itemize}
+\item
+  \emph{Case 1: \((g = 1, \alpha = 1, k = 0)\).} Here \(2u = m \ge 5\) (so \(m\) is necessarily even, hence \(m \ge 6\) and \(u \ge 3\)), and the NEC presentation of \((1; -; [2, \dots, 2]; \{\})\) is
+  \[
+  \Lambda \cong \langle d, x_1, \dots, x_u \mid x_1^2 = \dots = x_u^2 = 1,\; d^2 x_1 \cdots x_u = 1 \rangle.
+  \]
+  Abelianizing eliminates \(x_u = -(2d + x_1 + \cdots + x_{u - 1})\), and substituting into \(2 x_u = 0\) yields \(4d = 0\) modulo \(2 x_1 = \dots = 2 x_{u - 1} = 0\), giving \(\Lambda^{\mathrm{ab}} \cong \mathbb{Z}/4\mathbb{Z} \oplus (\mathbb{Z}/2\mathbb{Z})^{u - 1}\). This contains an element of order \(4\), contradicting \(\Lambda^{\mathrm{ab}} \cong (\mathbb{Z}/2\mathbb{Z})^m\).
+\item
+  \emph{Case 2: \((g = 0, \alpha = 2, k = 1)\).} Here \(2u + s_1 = m\).
+
+  \begin{itemize}
+  \tightlist
+  \item
+    If \(s_1 = 0\) (empty mirror oval), then \(2u = m\) and \(\Lambda\) has presentation \(\langle x_1, \dots, x_u, e, c_0 \mid x_i^2 = c_0^2 = 1,\; e^{-1} c_0 e = c_0,\; x_1 \cdots x_u e = 1 \rangle\), whose abelianization is \((\mathbb{Z}/2\mathbb{Z})^{u + 1}\). Since \(m \ge 5\), \(u + 1 = m/2 + 1 < m\), contradicting \(\Lambda^{\mathrm{ab}} \cong (\mathbb{Z}/2\mathbb{Z})^m\).
+  \item
+    If \(s_1 \ge 1\), the NEC presentation \cite[{\S{}5}]{Mac67} of \((0; +; [2, \dots, 2]; \{(2, \dots, 2)\})\) is
+    \[
+    \begin{aligned}
+    \Lambda \cong \bigl\langle x_1, \dots, x_u, e, c_0, c_1, \dots, c_{s_1} \;\big|\;& x_i^2 = 1 \; (1 \le i \le u),\; c_j^2 = 1 \; (0 \le j \le s_1), \\
+    & (c_{j - 1} c_j)^2 = 1 \; (1 \le j \le s_1),\; e^{-1} c_0 e = c_{s_1},\; x_1 \cdots x_u e = 1 \bigr\rangle.
+    \end{aligned}
+    \]
+    Abelianizing eliminates \(e = -(x_1 + \cdots + x_u)\) and \(c_{s_1} = c_0\), while \(2(c_{j - 1} + c_j) = 0\) is implied by \(2 c_j = 0\), leaving \(u + s_1\) independent generators \(x_1, \dots, x_u, c_0, \dots, c_{s_1 - 1}\) of order \(2\). Hence \(\Lambda^{\mathrm{ab}} \cong (\mathbb{Z}/2\mathbb{Z})^{u + s_1}\). Comparing ranks with \(\Gamma^{\mathrm{ab}} \cong (\mathbb{Z}/2\mathbb{Z})^m\) gives both \(2u + s_1 = m\) and \(u + s_1 = m\). Subtracting yields \(u = 0\) and \(s_1 = m\), so \(\sigma(\Lambda) = (0; +; []; \{(2, \dots, 2)\})\) and therefore \(\Lambda \cong \Gamma(2, \dots, 2)\).
+  \end{itemize}
+\end{itemize}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{CHMV26}
+
+\bibitem[BCR16]{BCR16} M. R. Bridson, M. D. E. Conder, and A. W. Reid, \emph{Determining Fuchsian groups by their finite quotients}, Israel J. Math. \textbf{214} (2016), no. 1, 1--41.
+
+\bibitem[BMRS21]{BMRS21} M. R. Bridson, D. B. McReynolds, A. W. Reid, and R. Spitler, \emph{On the profinite rigidity of triangle groups}, Bull. Lond. Math. Soc. \textbf{53} (2021), no. 6, 1849--1862.
+
+\bibitem[CHMV25]{CHMV25} S. M. Corson, S. Hughes, P. M\"oller, and O. Varghese, \emph{Profinite rigidity of affine Coxeter groups}, Math. Z. \textbf{311} (2025), no. 1, Paper No. 11.
+
+\bibitem[CHMV26]{CHMV26} S. M. Corson, S. Hughes, P. M\"oller, and O. Varghese, \emph{Higman--Thompson groups and profinite properties of right-angled Coxeter groups}, Selecta Math. (N.S.) \textbf{32} (2026), no. 2, Paper No. 28.
+
+\bibitem[FM12]{FM12} B. Farb and D. Margalit, \emph{A Primer on Mapping Class Groups}, Princeton Mathematical Series \textbf{49}, Princeton University Press, Princeton, NJ, 2012.
+
+\bibitem[Goe26a]{Goe26a} D. Goel, \emph{Remeslennikov's (1976) Conjecture Proved; Finite Quotients Uniquely Identify Free Groups}, preprint, December 2026. \url{https://doi.org/10.5281/zenodo.25317712}
+
+\bibitem[Goe26b]{Goe26b} D. Goel, \emph{Finite Quotients Determine Every Closed Surface Group}, preprint, December 2026.
+
+\bibitem[Goe26c]{Goe26c} D. Goel, \emph{Finite Quotients Determine Every Cocompact Fuchsian Group}, preprint, December 2026.
+
+\bibitem[JZ23]{JZ23} A. Jaikin-Zapirain, \emph{The finite and solvable genus of finitely generated free and surface groups}, Res. Math. Sci. \textbf{10} (2023), Paper No. 44, 24 pp.
+
+\bibitem[JZM25]{JZM25} A. Jaikin-Zapirain and I. Morales, \emph{Prosolvable rigidity of surface groups}, Selecta Math. (N.S.) \textbf{31} (2025), Paper No. 86.
+
+\bibitem[Ker83]{Ker83} S. P. Kerckhoff, \emph{The Nielsen realization problem}, Ann. of Math. (2) \textbf{117} (1983), no. 2, 235--265.
+
+\bibitem[Kie20]{Kie20} D. Kielak, \emph{Residually finite rationally solvable groups and virtual fibring}, J. Amer. Math. Soc. \textbf{33} (2020), no. 2, 451--486.
+
+\bibitem[Lue94]{Lue94} W. L\"uck, \emph{Approximating \(L^2\)-invariants by their finite-dimensional analogues}, Geom. Funct. Anal. \textbf{4} (1994), no. 4, 455--481.
+
+\bibitem[Mac67]{Mac67} A. M. Macbeath, \emph{The classification of non-euclidean plane crystallographic groups}, Canad. J. Math. \textbf{19} (1967), 1192--1205.
+
+\bibitem[Mor24]{Mor24} I. Morales, \emph{On the profinite rigidity of free and surface groups}, Math. Ann. \textbf{390} (2024), no. 1, 1507--1540.
+
+\bibitem[Sel60]{Sel60} A. Selberg, \emph{On discontinuous groups in higher-dimensional symmetric spaces}, in \emph{Contributions to Function Theory (Internat. Colloq. Function Theory, Bombay, 1960)}, Tata Institute of Fundamental Research, Bombay, 1960, pp. 147--164.
+
+\bibitem[Sin74]{Sin74} D. Singerman, \emph{On the structure of non-Euclidean crystallographic groups}, Proc. Cambridge Philos. Soc. \textbf{76} (1974), no. 1, 233--240.
+
+\bibitem[TI]{TI} A. Tursunbaev and E. Ignatev, \emph{The Strong Parafree Conjecture and the Baumslag--Mikhailov Problem}, arXiv:2612.22867v1, 14 December 2026.
+
+\end{thebibliography}
+
+\end{document}
